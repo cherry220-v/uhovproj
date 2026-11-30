@@ -1,16 +1,13 @@
 import type { NightConfig, NightHourConfig } from "./NightRegistry";
 import type { MonsterManager } from "../ai/MonsterManager";
-import { BehaviorRegistry } from "../ai/behaviors/BehaviorRegistry";
 import { Monster } from "../ai/Monster";
 import { IEventEmitter } from "../engine/events";
+import { Player } from "../engine/Player";
 
 export interface NightManagerOptions {
     monsters: MonsterManager;
     events: IEventEmitter;
-
-    onHourChanged?: (hour: number) => void;
-    onNightStarted?: () => void;
-    onNightFinished?: () => void;
+    scene: Phaser.Scene;
 
     setFloorActive: (floor: number, active: boolean) => void;
 }
@@ -19,15 +16,15 @@ export class NightManager {
     private events: IEventEmitter;
     private config: NightConfig;
     private monsters: MonsterManager;
+    private scene!: Phaser.Scene;
+    private timer!: Phaser.Time.TimerEvent;
 
     private setFloorActive: NightManagerOptions["setFloorActive"];
 
-    private onHourChanged?: NightManagerOptions["onHourChanged"];
-    private onNightStarted?: NightManagerOptions["onNightStarted"];
-    private onNightFinished?: NightManagerOptions["onNightFinished"];
-
-    private currentHour = 0;
+    private currentHour = -1;
+    private minute = 0;
     private running = false;
+    public gameOver = false;
 
     constructor(
         config: NightConfig,
@@ -36,12 +33,28 @@ export class NightManager {
         this.config = config;
         this.monsters = options.monsters;
         this.events = options.events;
+        this.scene = options.scene;
 
         this.setFloorActive = options.setFloorActive;
+        this.events.on("player:item-used", this.onItemUsed);
+    }
 
-        this.onHourChanged = options.onHourChanged;
-        this.onNightStarted = options.onNightStarted;
-        this.onNightFinished = options.onNightFinished;
+    private onItemUsed(payload: { itemid: string; player: Player }): void {
+        switch (payload.itemid) {
+            case "pass_skip": {
+                if (this.currentHour >= 3) break;
+                this.nextHour();
+                break;
+            }
+
+            case "koshkina_skip": {
+                if (this.currentHour >= 3) break;
+                this.minute = 0;
+                this.currentHour +=2;
+                this.nextHour();
+                break;
+            }
+        }
     }
 
     public startNight(): void {
@@ -49,11 +62,20 @@ export class NightManager {
 
         this.running = true;
         this.currentHour = 0;
+        this.minute = 0;
 
         this.activateFloors();
 
-        this.onNightStarted?.();
+        this.events.emit("night:start", {
+            nightId: Number(this.config.id.replace(/^night_/, '')),
+            duration: this.config.duration,
+        });
 
+        this.timer = this.scene.time.addEvent({
+            delay: 1000,
+            loop: true,
+            callback: () => this.tick(),
+        });
         this.nextHour();
     }
 
@@ -75,8 +97,26 @@ export class NightManager {
         }
 
         this.applyHour(hourConfig);
+        this.events.emit("night:hour-next", {});
+    }
 
-        this.onHourChanged?.(this.currentHour);
+    public tick(): void {
+        if (!this.running) return;
+
+        this.minute++;
+
+        this.events.emit("night:tick", {
+            time: `${this.currentHour}:${String(this.minute).padStart(2, "0")}`,
+        });
+
+        if (this.minute >= 60) {
+            this.minute = 0;
+            this.nextHour();
+        }
+    }
+
+    public timeStr(): string {
+        return String(this.currentHour+":"+this.minute);
     }
 
     private activateFloors(): void {
@@ -133,8 +173,7 @@ export class NightManager {
         for (const monster of this.monsters.getAll()) {
             monster.isActive = false;
         }
-
-        this.onNightFinished?.();
+        this.events.emit("night:end", {gameOver: this.gameOver});
     }
 
     public getCurrentHour(): number {

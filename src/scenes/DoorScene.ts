@@ -1,6 +1,6 @@
 import Phaser, { Scene } from "phaser";
 import type { IEventEmitter } from "../engine/events";
-import type { SpecialActionRequest } from "../ai/behaviors/special/SpecialAction";
+import type { SpecialMinigameRequest } from "../ai/behaviors/special/SpecialAction";
 import { MenuButton } from "../ui/MenuButton";
 
 export class DoorScene extends Scene {
@@ -15,13 +15,18 @@ export class DoorScene extends Scene {
         this.eventsBus = data?.eventBus;
     }
 
-    public create() {
+    public create(): void {
+        this.add.text(100, 100, 'DoorScene', {
+            fontSize: '32px',
+            color: '#ffffff'
+        });
+
         this.closeButton = new MenuButton({
             scene: this,
             x: 300,
             y: 400,
             label: "Close",
-            onClick: () => {this.closeScene();}
+            onClick: () => this.closeScene(),
         });
     }
 

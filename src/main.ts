@@ -7,6 +7,10 @@ import { ShopScene } from './scenes/ShopScene';
 import HorrifiFilterPlugin from 'phaser4-rex-plugins/plugins/horrififilter-plugin.js';
 import { QTEScene } from './scenes/QTEScene';
 import { DeathScene } from './scenes/DeathScene';
+import { DormitoryScene } from './scenes/DormitoryScene';
+import { RPSScene } from './scenes/RPSScene';
+import { DoorScene } from './scenes/DoorScene';
+import { DeskScene } from './scenes/DeskScene';
 
 const config: Phaser.Types.Core.GameConfig = {
     type: Phaser.AUTO,
@@ -50,7 +54,7 @@ const config: Phaser.Types.Core.GameConfig = {
             }
         ]
     },
-    scene: [MainMenu, NightScene, ShopScene, QTEScene, DeathScene]
+    scene: [NightScene, MainMenu, DeskScene, DoorScene, ShopScene, QTEScene, DormitoryScene, RPSScene, DeathScene]
 };
 
 const game = new Phaser.Game(config);

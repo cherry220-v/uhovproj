@@ -60,7 +60,7 @@ for (const data of Object.values(roomModules)) {
         };
     }
 }
-console.log(cameraDataMap);
+
 export function getRoomIdFromCamera(cameraId: string): string {
     return cameraId.split('.').slice(0, 2).join('.');
 }

@@ -1,0 +1,36 @@
+{
+    "id": "kalambet",
+    "name": "Каламбет Владислав Борисович",
+
+    "startRoom": "3f.318",
+
+    "behaviors": [
+        {
+            "type": "default_moving",
+            "config": {
+                "default_target": "4f.420",
+                "agression": 6,
+                "spProgression": 10,
+                "chances": {"s": 30, "sp": 40, "e": 30}
+            }
+        },
+        {
+        "type": "special_minigame",
+        "config": {
+                "actionId": "hacker_qte",
+                "scene": "QTEScene",
+                "duration": 30
+            }
+        }
+    ],
+    "deathTexts": [
+        "Так себе дизайн",
+        "Вы как хотите, а я ухожу",
+        ""
+    ],
+    "sounds": {
+        "move": ["skrip_pola", "topot", "cheto_drugoye"],
+        "attack": ["scream_1"],
+        "watching": ["laugh_1"]
+    }
+}

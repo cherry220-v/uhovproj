@@ -1,7 +1,6 @@
 import { IEventEmitter } from "../../../engine/events";
 import type { Monster } from "../../Monster";
 import type { ISpecialActionBehavior, BehaviorMeta } from "../IBehavior";
-import { SpecialActionRequest } from "./SpecialAction";
 
 export interface SpecialActionConfig {
     actionId: string;
@@ -9,17 +8,29 @@ export interface SpecialActionConfig {
     roomId?: string;
     duration?: number;
 
-    // Минимальная пауза между спецсобытиями, мс
     cooldownMs?: number;
 }
 
 const DEFAULT_SCENE_ID = "QTEScene";
 const DEFAULT_COOLDOWN_MS = 45_000;
 
+export interface SpecialMinigameRequest {
+    monsterId: string;
+    actionId: string;
+    sceneId: string;
+    roomId: string;
+    duration?: number;
+}
+
+export interface SpecialMinigameResult {
+    success?: boolean;
+    ignored?: boolean;
+}
+
 export class SpecialActionBehavior implements ISpecialActionBehavior {
-    public readonly meta: BehaviorMeta = {
-        type: "special_action",
-        name: "QTE Special",
+    public static readonly meta: BehaviorMeta = {
+        type: "special_minigame",
+        name: "Special minigames",
         description: "Handles monster special actions and minigames"
     };
 
@@ -41,6 +52,10 @@ export class SpecialActionBehavior implements ISpecialActionBehavior {
         this.events = events;
     }
 
+    get meta() {
+        return SpecialActionBehavior.meta;
+    }
+
     public onAttach(monster: Monster): void {
         this.monster = monster;
     }
@@ -51,7 +66,6 @@ export class SpecialActionBehavior implements ISpecialActionBehavior {
     }
 
     public applyConfig(_config: Record<string, unknown>): void {
-        // Конфиг задаётся конструктором; переопределение на лету не требуется
     }
 
     public update(monster: Monster, delta: number): void {
@@ -88,11 +102,10 @@ export class SpecialActionBehavior implements ISpecialActionBehavior {
         this.active = true;
         this.elapsed = 0;
 
-        let request: SpecialActionRequest = {
+        let request: SpecialMinigameRequest = {
             monsterId: monster.id,
             sceneId: this.config.sceneId ?? DEFAULT_SCENE_ID,
             actionId: this.config.actionId,
-            // Спецсобытие привязано к комнате, где монстра застали
             roomId: this.config.roomId ?? monster.currentRoom,
             duration: this.config.duration,
         };
@@ -112,7 +125,6 @@ export class SpecialActionBehavior implements ISpecialActionBehavior {
             return;
         }
 
-        // Возвращаем монстра к обычному поведению после QTE
         this.monster.state = "idle";
 
         this.events.emit("monster:special-finish", {

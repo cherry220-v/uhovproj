@@ -41,7 +41,6 @@ export class NightRegistry {
 
             this.nights.set(config.id, config);
         }
-        console.log(NightRegistry.nights);
     }
 
     public static get(id: string): NightConfig | undefined {

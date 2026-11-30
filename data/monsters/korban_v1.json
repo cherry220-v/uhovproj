@@ -13,14 +13,6 @@
                 "spProgression": 10,
                 "chances": {"s": 50, "sp": 30, "e": 20}
             }
-        },
-        {
-        "type": "special_action",
-        "config": {
-                "actionId": "hacker_qte",
-                "scene": "QTEScene",
-                "duration": 30
-            }
         }
     ],
     "deathTexts": [

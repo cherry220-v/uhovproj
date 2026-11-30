@@ -2,6 +2,7 @@ import { IBehavior } from "../IBehavior";
 import type { BehaviorMeta } from "../IBehavior";
 import type { Monster } from "../../Monster";
 import type { RoomGraph, RoomConfig } from "../../../engine/RoomConfig";
+import { IEventEmitter } from "../../../engine/events";
 
 export interface DefaultMovingConfig {
     default_target: string;
@@ -17,6 +18,7 @@ export interface DefaultMovingConfig {
 type MovingMode = "idle" | "moving" | "returning";
 
 export class DefaultMovingBehavior extends IBehavior {
+    private events: IEventEmitter;
     public static readonly meta: BehaviorMeta = {
         type: "default_moving",
         name: "Default Moving",
@@ -69,8 +71,10 @@ export class DefaultMovingBehavior extends IBehavior {
     /** Блокировка обычного движения */
     private blocked: boolean = false;
 
-    constructor(config: DefaultMovingConfig, graph: RoomGraph) {
+    constructor(config: DefaultMovingConfig, context: { graph: RoomGraph; events: IEventEmitter }) {
         super();
+        this.graph = context.graph;
+        this.events = context.events;
 
         this.dconfig = {
             ...config,
@@ -83,7 +87,6 @@ export class DefaultMovingBehavior extends IBehavior {
         };
 
         this.chances = { ...config.chances };
-        this.graph = graph;
     }
 
     public onAttach(monster: Monster): void {

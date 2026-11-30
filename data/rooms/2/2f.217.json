@@ -1,11 +1,11 @@
 {
-    "id": "2f.216",
+    "id": "2f.217",
     "ways": {
         "2f.1s": 2,
         "2f.208": 2
     },
     "cameras": {
-        "2f.216.1": {"active": true}
+        "2f.217.1": {"active": true}
     },
     "spots": [
         { "id": "door" },

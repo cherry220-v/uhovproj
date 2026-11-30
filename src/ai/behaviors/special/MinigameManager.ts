@@ -1,10 +1,7 @@
 import type { IEventEmitter } from "../../../engine/events";
 import type { MonsterManager } from "../../MonsterManager";
 import { ISpecialActionBehavior } from "../IBehavior";
-import type {
-    SpecialActionRequest,
-    SpecialActionResult
-} from "./SpecialAction";
+import { SpecialMinigameRequest, SpecialMinigameResult } from "./SpecialActionBehavior";
 
 interface MinigameManagerOptions {
     game: Phaser.Game;
@@ -17,9 +14,9 @@ export class MinigameManager {
     private monsters: MonsterManager;
     private game: Phaser.Game;
 
-    private activeRequest: SpecialActionRequest | null = null;
+    private activeRequest: SpecialMinigameRequest | null = null;
     private ignoreTimer?: Phaser.Time.TimerEvent;
-    private pendingRequest: SpecialActionRequest | null = null;
+    private pendingRequest: SpecialMinigameRequest | null = null;
     
     constructor(options: MinigameManagerOptions) {
         this.game = options.game;
@@ -45,7 +42,7 @@ export class MinigameManager {
         );
     }
 
-    private onAcceptMinigame(request: SpecialActionRequest): void {
+    private onAcceptMinigame(request: SpecialMinigameRequest): void {
         if (this.activeRequest) return;
 
         this.activeRequest = request;
@@ -54,7 +51,7 @@ export class MinigameManager {
         this.events.emit("monitor:minigame-pending-end", request);
     }
 
-    private startSpecial(request: SpecialActionRequest): void {
+    private startSpecial(request: SpecialMinigameRequest): void {
         if (this.pendingRequest) return;
 
         this.pendingRequest = request;
@@ -67,7 +64,7 @@ export class MinigameManager {
     private finishSpecial(event: {
         monsterId: string;
         actionId: string;
-        result: SpecialActionResult;
+        result: SpecialMinigameResult;
     }): void {
         if (!this.activeRequest) return;
 
@@ -83,15 +80,11 @@ export class MinigameManager {
         this.ignoreTimer?.remove();
         this.ignoreTimer = undefined;
 
-        if (this.game.scene.isActive("QTEScene")) {
-            this.game.scene.stop("QTEScene");
-        }
-
         const monster = this.monsters.getById(event.monsterId);
         if (!monster) return;
 
         const behavior = monster.getBehavior<ISpecialActionBehavior>(
-            "special_action"
+            "special_minigame"
         );
 
         if (!behavior) return;
@@ -104,7 +97,7 @@ export class MinigameManager {
     }
 
     private applyIgnorePenalty(
-        request: SpecialActionRequest
+        request: SpecialMinigameRequest
     ): void {
         console.log("Ты проигнорировал специальное событие. Мы порвём тебе туз")
     }

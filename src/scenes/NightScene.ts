@@ -15,12 +15,15 @@ import { MonsterRegistry } from '../ai/MonsterRegistry';
 import { MonsterFactory } from '../ai/MonsterFactory';
 import { buildRoomGraph } from '../engine/RoomRegistry';
 import { getLayerAssets } from '../rendering/CameraLayers';
-import { SpecialActionRequest } from '../ai/behaviors/special/SpecialAction';
+import { SpecialMinigameRequest } from '../ai/behaviors/special/SpecialActionBehavior';
 import { NightManager } from '../systems/NightManager';
 import { NightConfig, NightRegistry } from '../systems/NightRegistry';
 import { FloorManager } from '../engine/FloorManager';
 import HorrifiFilterPlugin from 'phaser4-rex-plugins/plugins/horrififilter-plugin';
 import { Monster } from '../ai/Monster';
+import { Player } from '../engine/Player';
+import "../ai/behaviors/RegisterBehaviors";
+import { JumpscareManager } from '../engine/JumpscareManager';
 
 const ROOM_SIZE = { width: 1600, height: 702 };
 
@@ -49,6 +52,9 @@ function formatNightClock(elapsedMs: number): string {
 
 export class NightScene extends Phaser.Scene {
     private bus!: IEventEmitter;
+
+    private player!: Player;
+
     private floorManager!: FloorManager;
     private nightManager!: NightManager;
     private minigameManager!: MinigameManager;
@@ -61,13 +67,22 @@ export class NightScene extends Phaser.Scene {
     private monitorController!: MonitorController;
     private uiCamera!: Phaser.Cameras.Scene2D.Camera;
     private monitorCamera!: Phaser.Cameras.Scene2D.Camera;
+    private jumpscare!: JumpscareManager;
 
     private nightConfig?: NightConfig;
     private night = 1;
     private elapsedMs = 0;
     private nightOver = false;
 
-    private sideView: SideView = 'default';
+    private onMonsterAttack = (request: {monster: Monster, deathText: string}) => {
+        if (this.nightManager.gameOver) return;
+        this.roomView.disableHotkeys();
+        this.jumpscare.play("monster_"+request.monster.id, Phaser.Utils.Array.GetRandom(request.monster.sounds!.attack));
+        this.nightManager.gameOver = true;
+        this.time.delayedCall(1600, () => {
+            this.endGame(request);
+        });
+    };
 
     constructor() {
         super({ key: SceneKeys.NightScene });
@@ -77,7 +92,8 @@ export class NightScene extends Phaser.Scene {
         this.night = data?.night ?? profile.nightsPassed + 1;
         this.elapsedMs = 0;
         this.nightOver = false;
-        this.sideView = 'default';
+
+        this.player = new Player(this.bus);
 
         this.floorManager = new FloorManager([
             { id: 1, name: "Первый этаж" },
@@ -103,6 +119,7 @@ export class NightScene extends Phaser.Scene {
         this.load.image('classroom-desk', 'assets/rooms/4/layers/desk.png')
         this.load.image('classroom-door', 'assets/rooms/4/layers/door.png')
 
+        this.load.audio('scream_1', 'assets/sounds/scream_1.wav');
         this.load.audio('sfx_hover', 'assets/sounds/ui_hover.wav');
         this.load.audio('sfx_click', 'assets/sounds/ui_click.wav');
 
@@ -141,16 +158,9 @@ export class NightScene extends Phaser.Scene {
         this.nightManager = new NightManager(this.nightConfig!, {
             monsters: this.monsterManager,
             events: this.bus,
+            scene: this,
             setFloorActive: (floor, active) => {
                 this.floorManager.setFloorActive(floor, active);
-            },
-
-            onHourChanged: (hour) => {
-                console.log(`Night hour: ${hour}`);
-            },
-
-            onNightFinished: () => {
-                console.log("Night finished!");
             }
         });
         this.minigameManager = new MinigameManager({
@@ -164,6 +174,8 @@ export class NightScene extends Phaser.Scene {
             graph: buildRoomGraph()
         });
 
+        this.jumpscare = new JumpscareManager(this);
+
         for (const config of MonsterRegistry.getAll()) {
             this.monsterManager.add(monsterFactory.create(config));
         }
@@ -176,7 +188,13 @@ export class NightScene extends Phaser.Scene {
 
         this.bus.on(
             "monster:attack",
-            this.endGame,
+            this.onMonsterAttack,
+            this
+        );
+
+        this.bus.on(
+            "night:tick",
+            this.tickUpdate,
             this
         );
 
@@ -280,10 +298,12 @@ export class NightScene extends Phaser.Scene {
 
         this.uiCamera.addToRenderList(this.monitorController.floorMap);
         this.nightManager.startNight();
-    }
 
-    private isMinigameActive(): boolean {
-        return !this.scene.isActive("NightScene");
+        this.player.grantNightItem("burn", 2);
+        this.player.grantNightItem("chalk", 1);
+
+        this.player.startNight();
+        this.player.grantStartingItems();
     }
 
     update(_time: number, delta: number): void {
@@ -292,16 +312,14 @@ export class NightScene extends Phaser.Scene {
         this.monsterManager.update(delta);
         this.monitorController.refresh();
 
-        this.elapsedMs = Math.min(this.elapsedMs + delta, NIGHT_END_MS);
-        this.timeText.setText(formatNightClock(this.elapsedMs));
+    }
 
-        if (this.elapsedMs >= NIGHT_END_MS) {
-            this.winNight();
-        }
+    public tickUpdate(payload: {time: string}): void {
+        this.timeText.setText(payload.time);
     }
 
     private buildUi(): void {
-        const controls = ['Q — доска', 'W — дверь', 'E — камеры', 'ESC — меню'];
+        const controls = ['Q — доска', 'W — дверь', 'C — компьютер', 'ESC — меню'];
         if (DEV_MODE) {
             controls.push('M — +1 час (отладка)');
         }
@@ -316,7 +334,7 @@ export class NightScene extends Phaser.Scene {
             .setDepth(DEPTH.UI);
 
             this.timeText = this.add
-        .text(788, 34, '12:00', { color: '#e8c56a', fontSize: '18px' })
+        .text(788, 34, '00:00', { color: '#e8c56a', fontSize: '18px' })
         .setOrigin(1, 0)
         .setScrollFactor(0)
         .setDepth(DEPTH.UI);
@@ -327,10 +345,6 @@ export class NightScene extends Phaser.Scene {
         .setScrollFactor(0)
         .setDepth(DEPTH.UI);
 
-    this.rebuildLootText();
-    }
-
-    private rebuildLootText(): void {
         const lines: string[] = [`Монеты: ${profile.money}`];
         const items = ITEM_ORDER.filter(id => profile.itemCount(id) > 0).map(
             id => `${ITEM_NAMES[id] ?? id} ×${profile.itemCount(id)}`
@@ -340,13 +354,12 @@ export class NightScene extends Phaser.Scene {
     }
 
     private computerClicked(): void {
-        console.log("computerClicked");
         this.monitorController.toggleMonitor();
-        this.bus.emit("player:cameras");
+        this.bus.emit("player:cameras", {});
     }
 
     private deskClicked(): void {
-        const deskMinigameEmit: SpecialActionRequest = {
+        const deskMinigameEmit: SpecialMinigameRequest = {
             monsterId: "manakova",
             actionId: "special_desk",
             roomId: "4f.420",
@@ -354,8 +367,6 @@ export class NightScene extends Phaser.Scene {
             duration: 10
         };
         this.bus.emit("minigame:accept", deskMinigameEmit);
-        this.scene.pause("NightScene");
-        this.scene.launch("DeskScene");
     }
 
     private winNight(): void {
@@ -364,7 +375,6 @@ export class NightScene extends Phaser.Scene {
         this.timeText.setText('6:00');
 
         const reward = profile.completeNight(this.night);
-        this.rebuildLootText();
 
         this.add
             .rectangle(400, 300, 800, 600, 0x000000, 0.8)
@@ -408,6 +418,7 @@ export class NightScene extends Phaser.Scene {
     }
 
     private endGame(request: {monster: Monster, deathText: string}): void {
+
         this.scene.start("DeathScene", {
             monsterId: request.monster.id,
             monsterName: request.monster.name,
@@ -415,20 +426,9 @@ export class NightScene extends Phaser.Scene {
     });
     }
 
-    private runMinigame(request: SpecialActionRequest): void {
+    private runMinigame(request: SpecialMinigameRequest): void {
         this.roomView.disableHotkeys();
         this.scene.pause("NightScene");
         this.scene.launch(request.sceneId, { ...request, eventBus: this.bus });
-    }
-
-    private debugSkipHour(): void {
-        if (this.nightOver) return;
-        this.elapsedMs = Math.min(this.elapsedMs + NIGHT_HOUR_MS, NIGHT_END_MS);
-    }
-
-    private playUi(key: string, volume = 0.4): void {
-        if (this.cache.audio.exists(key)) {
-            this.sound.play(key, { volume });
-        }
     }
 }

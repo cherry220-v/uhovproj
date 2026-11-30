@@ -1,0 +1,369 @@
+import Phaser from 'phaser';
+
+type Choice = 0 | 1 | 2;
+
+export class RPSScene extends Phaser.Scene {
+    private readonly MAX_SCORE = 3;
+    private readonly SHAKE_DELAY = 150;
+
+    private playerScore = 0;
+    private opponentScore = 0;
+
+    private busy = false;
+    private finished = false;
+
+    private resultText!: Phaser.GameObjects.Text;
+    private scoreText!: Phaser.GameObjects.Text;
+    private titleText!: Phaser.GameObjects.Text;
+
+    private art!: Phaser.GameObjects.Image;
+    private playerHand!: Phaser.GameObjects.Image;
+    private opponentHand!: Phaser.GameObjects.Image;
+
+    private buttons: Phaser.GameObjects.Container[] = [];
+
+    private readonly choices = ['Камень', 'Бумага', 'Ножницы'];
+
+    private readonly playerTextures = [
+        'rps-a-3', // Камень
+        'rps-a-2', // Бумага
+        'rps-a-1', // Ножницы
+    ];
+
+    private readonly opponentTextures = [
+        'rps-r-3', // Камень
+        'rps-r-2', // Бумага
+        'rps-r-1', // Ножницы
+    ];
+
+    private readonly shakeFrames = [
+        'rps-h-1',
+        'rps-h-2',
+        'rps-h-3',
+        'rps-h-4',
+        'rps-h-5',
+        'rps-h-6',
+    ];
+
+    constructor() {
+        super({ key: 'RPSScene' });
+    }
+
+    preload(): void {
+        const path = 'assets/rps/';
+
+        this.load.image('rps-base', path + 'Plaing_su_e_fa.webp');
+
+        this.load.image('rps-a-1', path + 'Suefa_A_01.webp');
+        this.load.image('rps-a-2', path + 'Suefa_A_02.webp');
+        this.load.image('rps-a-3', path + 'Suefa_A_03.webp');
+
+        this.load.image('rps-r-1', path + 'Suefa_R_01.webp');
+        this.load.image('rps-r-2', path + 'Suefa_R_02.webp');
+        this.load.image('rps-r-3', path + 'Suefa_R_03.webp');
+
+        this.load.image('rps-h-1', path + 'Suefa_H_01.webp');
+        this.load.image('rps-h-2', path + 'Suefa_H_02.webp');
+        this.load.image('rps-h-3', path + 'Suefa_H_03.webp');
+        this.load.image('rps-h-4', path + 'Suefa_H_04.webp');
+        this.load.image('rps-h-5', path + 'Suefa_H_05.webp');
+        this.load.image('rps-h-6', path + 'Suefa_H_06.webp');
+    }
+
+    create(): void {
+        const { width, height } = this.scale;
+
+        this.cameras.main.setBackgroundColor('#111111');
+
+        this.titleText = this.add.text(
+            width / 2,
+            35,
+            'КАМЕНЬ, НОЖНИЦЫ, БУМАГА',
+            {
+                fontSize: '28px',
+                color: '#ffffff',
+                fontFamily: 'Arial',
+                fontStyle: 'bold',
+            }
+        ).setOrigin(0.5);
+
+        this.scoreText = this.add.text(
+            width / 2,
+            85,
+            '',
+            {
+                fontSize: '24px',
+                color: '#ffffff',
+                fontFamily: 'Arial',
+            }
+        ).setOrigin(0.5);
+
+        // Основная композиция
+        this.art = this.add.image(width / 2, height / 2, 'rps-base')
+            .setDisplaySize(width, height * 0.65);
+
+        // Слои выбранных рук — обе текстуры с прозрачностью
+        this.opponentHand = this.add.image(width / 2, height / 2, 'rps-r-3')
+            .setDisplaySize(width, height * 0.65)
+            .setVisible(false);
+
+        this.playerHand = this.add.image(width / 2, height / 2, 'rps-a-3')
+            .setDisplaySize(width, height * 0.65)
+            .setVisible(false);
+
+        this.resultText = this.add.text(
+            width / 2,
+            height * 0.72,
+            'Выберите ход',
+            {
+                fontSize: '24px',
+                color: '#ffffff',
+                fontFamily: 'Arial',
+                align: 'center',
+            }
+        ).setOrigin(0.5);
+
+        this.createButtons();
+
+        this.updateScore();
+    }
+
+    private createButtons(): void {
+        const { width, height } = this.scale;
+
+        const buttonWidth = 170;
+        const buttonHeight = 55;
+        const gap = 20;
+
+        const totalWidth = buttonWidth * 3 + gap * 2;
+        const startX = (width - totalWidth) / 2 + buttonWidth / 2;
+
+        for (let i = 0; i < 3; i++) {
+            const x = startX + i * (buttonWidth + gap);
+            const y = height - 90;
+
+            const button = this.add.container(x, y);
+
+            const bg = this.add.rectangle(
+                0,
+                0,
+                buttonWidth,
+                buttonHeight,
+                0x333333
+            );
+
+            bg.setStrokeStyle(2, 0x777777);
+
+            const text = this.add.text(
+                0,
+                0,
+                this.choices[i],
+                {
+                    fontSize: '22px',
+                    color: '#ffffff',
+                    fontFamily: 'Arial',
+                }
+            ).setOrigin(0.5);
+
+            button.add([bg, text]);
+
+            bg.setInteractive({ useHandCursor: true });
+
+            bg.on('pointerover', () => {
+                if (!this.busy && !this.finished) {
+                    bg.setFillStyle(0x555555);
+                }
+            });
+
+            bg.on('pointerout', () => {
+                bg.setFillStyle(0x333333);
+            });
+
+            bg.on('pointerdown', () => {
+                if (this.busy || this.finished) return;
+
+                this.startRound(i as Choice);
+            });
+
+            this.buttons.push(button);
+        }
+    }
+
+    private startRound(playerChoice: Choice): void {
+        this.busy = true;
+        this.setButtonsEnabled(false);
+
+        this.playerHand.setVisible(false);
+        this.opponentHand.setVisible(false);
+
+        this.playerHand.setTexture('rps-base');
+        this.opponentHand.setTexture('rps-base');
+
+        this.art.setTexture('rps-base');
+
+        const opponentChoice = Phaser.Math.Between(0, 2) as Choice;
+
+        this.playShakeAnimation(() => {
+            this.showResult(playerChoice, opponentChoice);
+        });
+    }
+
+    private playShakeAnimation(callback: () => void): void {
+        let frame = 0;
+        this.art.setVisible(true);
+        
+        const playNextFrame = (): void => {
+            if (frame >= this.shakeFrames.length) {
+                callback();
+                return;
+            }
+
+            this.art.setTexture(this.shakeFrames[frame]);
+            frame++;
+
+            this.time.delayedCall(this.SHAKE_DELAY, playNextFrame);
+        };
+
+        playNextFrame();
+    }
+
+    private showResult(
+        playerChoice: Choice,
+        opponentChoice: Choice
+    ): void {
+        this.art.setTexture('rps-base');
+        this.art.setVisible(false);
+
+        this.playerHand.setTexture(this.playerTextures[playerChoice]);
+        this.opponentHand.setTexture(this.opponentTextures[opponentChoice]);
+
+        this.playerHand.setVisible(true);
+        this.opponentHand.setVisible(true);
+
+        const result = this.getWinner(playerChoice, opponentChoice);
+
+        if (result === 1) {
+            this.playerScore++;
+            this.resultText.setText(
+                `Вы победили!\nВы: ${this.choices[playerChoice]} | Противник: ${this.choices[opponentChoice]}`
+            );
+        } else if (result === -1) {
+            this.opponentScore++;
+            this.resultText.setText(
+                `Вы проиграли!\nВы: ${this.choices[playerChoice]} | Противник: ${this.choices[opponentChoice]}`
+            );
+        } else {
+            this.resultText.setText(
+                `Ничья!\nВы: ${this.choices[playerChoice]} | Противник: ${this.choices[opponentChoice]}`
+            );
+        }
+
+        this.updateScore();
+
+        if (
+            this.playerScore >= this.MAX_SCORE ||
+            this.opponentScore >= this.MAX_SCORE
+        ) {
+            this.finishGame();
+            return;
+        }
+
+        this.busy = false;
+        this.setButtonsEnabled(true);
+    }
+
+    private getWinner(
+        player: Choice,
+        opponent: Choice
+    ): number {
+        if (player === opponent) return 0;
+
+        // 0 = камень
+        // 1 = бумага
+        // 2 = ножницы
+
+        if (
+            (player === 0 && opponent === 2) ||
+            (player === 1 && opponent === 0) ||
+            (player === 2 && opponent === 1)
+        ) {
+            return 1;
+        }
+
+        return -1;
+    }
+
+    private updateScore(): void {
+        this.scoreText.setText(
+            `Вы ${this.playerScore} : ${this.opponentScore} Противник`
+        );
+    }
+
+    private finishGame(): void {
+        this.finished = true;
+        this.busy = false;
+
+        this.setButtonsEnabled(false);
+
+        if (this.playerScore >= this.MAX_SCORE) {
+            this.resultText.setText('Вы выиграли игру!');
+        } else {
+            this.resultText.setText('Вы проиграли игру!');
+        }
+
+        this.addRestartButton();
+    }
+
+    private addRestartButton(): void {
+        const { width, height } = this.scale;
+
+        const button = this.add.container(width / 2, height - 30);
+
+        const bg = this.add.rectangle(
+            0,
+            0,
+            240,
+            50,
+            0x444444
+        );
+
+        bg.setStrokeStyle(2, 0xffffff);
+
+        const text = this.add.text(
+            0,
+            0,
+            'Заново',
+            {
+                fontSize: '22px',
+                color: '#ffffff',
+                fontFamily: 'Arial',
+            }
+        ).setOrigin(0.5);
+
+        button.add([bg, text]);
+
+        bg.setInteractive({ useHandCursor: true });
+
+        bg.on('pointerdown', () => {
+            this.finished = false;
+            this.playerScore = 0;
+            this.opponentScore = 0;
+            this.setButtonsEnabled(true);
+            this.scene.restart();
+        });
+    }
+
+    private setButtonsEnabled(enabled: boolean): void {
+        for (const button of this.buttons) {
+            button.each((child: Phaser.GameObjects.GameObject) => {
+                if (child instanceof Phaser.GameObjects.Rectangle) {
+                    if (enabled) {
+                        child.setInteractive({ useHandCursor: true });
+                    } else {
+                        child.disableInteractive();
+                    }
+                }
+            });
+        }
+    }
+}

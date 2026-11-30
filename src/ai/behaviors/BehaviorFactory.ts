@@ -7,18 +7,17 @@ export interface BehaviorConfig {
 }
 
 export class BehaviorManager {
-
-    public static create(config: BehaviorConfig): IBehavior {
+    public static create(config: BehaviorConfig, context?: any): IBehavior {
         const registration = BehaviorRegistry.get(config.type);
 
         if (!registration) {
             throw new Error(`Unknown behavior: ${config.type}`);
         }
 
-        return new registration.constructor(config.config ?? {});
+        return new registration.constructor(config.config ?? {}, context);
     }
 
-    public static createMany(configs: BehaviorConfig[]): IBehavior[] {
-        return configs.map(config => this.create(config));
+    public static createMany(configs: BehaviorConfig[], context?: any): IBehavior[] {
+        return configs.map(config => this.create(config, context));
     }
 }

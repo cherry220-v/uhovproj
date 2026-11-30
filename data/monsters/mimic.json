@@ -1,0 +1,15 @@
+{
+    "id": "mimic",
+    "name": "Иммитатор",
+
+    "startRoom": "1f.s",
+
+    "behaviors": [
+        {
+            "type": "special_mimic",
+            "config": {
+                "monsterIds": ["zinko_v1", "korban_v2"]
+            }
+        }
+    ]
+}

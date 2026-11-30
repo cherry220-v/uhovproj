@@ -92,6 +92,12 @@ export class Energy {
         return this._current - before;
     }
 
+    public restorePercent(percent: number): number {
+        if (percent <= 0 || this._depleted) return 0;
+
+        return this.restore(this.max * (percent / 100));
+    }
+
     refill(): void {
         this._current = this.max;
         this._depleted = false;

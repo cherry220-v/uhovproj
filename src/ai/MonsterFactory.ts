@@ -1,10 +1,8 @@
 import { Monster } from "./Monster";
-import type { BehaviorConfig, IBehavior } from "./behaviors/IBehavior";
+import type { BehaviorConfig } from "./behaviors/IBehavior";
 import type { IEventEmitter } from "../engine/events";
 import type { RoomGraph } from "../engine/RoomConfig";
-import { DefaultMovingBehavior } from "./behaviors/movement/DefaultMoving";
-import type { DefaultMovingConfig } from "./behaviors/movement/DefaultMoving";
-import { SpecialActionBehavior } from "./behaviors/special/SpecialActionBehavior";
+import { BehaviorManager } from "./behaviors/BehaviorManager";
 
 export interface MonsterConfig {
     id: string;
@@ -43,12 +41,13 @@ export class MonsterFactory {
             config.sounds
         );
 
-        for (const behaviorConfig of config.behaviors ?? []) {
-            const behavior = this.createBehavior(behaviorConfig);
+        const behaviors = BehaviorManager.createMany(config.behaviors ?? [], {
+            events: this.events,
+            graph: this.graph,
+        });
 
-            if (behavior) {
-                monster.addBehavior(behavior);
-            }
+        for (const behavior of behaviors) {
+            monster.addBehavior(behavior);
         }
 
         return monster;
@@ -56,50 +55,5 @@ export class MonsterFactory {
 
     public createMany(configs: MonsterConfig[]): Monster[] {
         return configs.map(config => this.create(config));
-    }
-
-    private createBehavior(
-        behaviorConfig: BehaviorConfig
-    ): IBehavior | undefined {
-        const raw = (behaviorConfig.config ?? {}) as Record<string, unknown>;
-
-        switch (behaviorConfig.type) {
-            case "default_moving":
-                return new DefaultMovingBehavior(
-                    raw as unknown as DefaultMovingConfig,
-                    this.graph
-                );
-
-            case "special_action": {
-                const duration = Number(raw.duration);
-                const cooldownMs = Number(raw.cooldownMs);
-
-                return new SpecialActionBehavior(
-                    {
-                        actionId: String(raw.actionId ?? "special"),
-                        sceneId:
-                            typeof raw.sceneId === "string"
-                                ? raw.sceneId
-                                : typeof raw.scene === "string"
-                                    ? raw.scene
-                                    : undefined,
-                        duration: Number.isFinite(duration)
-                            ? duration
-                            : undefined,
-                        cooldownMs: Number.isFinite(cooldownMs)
-                            ? cooldownMs
-                            : undefined
-                    },
-                    this.events
-                );
-            }
-
-            default:
-                console.warn(
-                    `MonsterFactory: unknown behavior "${behaviorConfig.type}"`
-                );
-
-                return undefined;
-        }
     }
 }

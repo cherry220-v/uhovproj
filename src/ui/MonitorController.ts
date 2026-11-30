@@ -4,7 +4,7 @@ import { FloorMapUI } from './FloorMapUI';
 import HorrifiFilter from 'phaser4-rex-plugins/plugins/shaders/horrifi/HorrifiFilter';
 import { floorMap, getCameraName, getRoomIdFromCamera, getNextCamera, cameraDataMap } from '../scenes/Cameras';
 import { DEPTH } from '../rendering/depth';
-import { SpecialActionRequest } from '../ai/behaviors/special/SpecialAction';
+import { SpecialMinigameRequest } from '../ai/behaviors/special/SpecialActionBehavior';
 import { IEventEmitter } from '../engine/events';
 import { MenuButton } from './MenuButton';
 import { FloorManager } from '../engine/FloorManager';
@@ -69,7 +69,7 @@ export class MonitorController extends Phaser.GameObjects.Container {
     private monitorOpen = false;
     private flashlightUsing = false;
 
-    private pendingRequest: SpecialActionRequest | null = null;
+    private pendingRequest: SpecialMinigameRequest | null = null;
 
     constructor(options: MonitorControllerOptions) {
         super(options.scene, options.x, options.y);
@@ -167,9 +167,10 @@ export class MonitorController extends Phaser.GameObjects.Container {
         this.scene.input.keyboard?.on('keydown-Z', () => { this.cameraImage.setLighting(!this.flashlightUsing); this.flashlightUsing = !this.flashlightUsing; });
 
         this.updateMonitor();
+        this.updateMinigameButton();
     }
 
-    private onMinigamePending(request: SpecialActionRequest): void {
+    private onMinigamePending(request: SpecialMinigameRequest): void {
         this.pendingRequest = request;
 
         this.updateMinigameButton();
@@ -188,7 +189,7 @@ export class MonitorController extends Phaser.GameObjects.Container {
     }
 
     private clearMinigamePending(
-        request: SpecialActionRequest
+        request: SpecialMinigameRequest
     ): void {
         if (
             !this.pendingRequest ||
@@ -220,13 +221,14 @@ export class MonitorController extends Phaser.GameObjects.Container {
 
     private onAcceptMinigame(): void {
         if (!this.pendingRequest) {
-            this.pendingRequest = {
-                roomId: "4f.414",
-                sceneId: "QTEScene",
-                actionId: "hacker_qte",
-                duration: 30,
-                monsterId: "korban_v1"
-            };
+            return
+            // this.pendingRequest = {
+            //     roomId: "4f.414",
+            //     sceneId: "QTEScene",
+            //     actionId: "hacker_qte",
+            //     duration: 30,
+            //     monsterId: "korban_v1"
+            // };
         }
 
         this.events.emit("minigame:accept", this.pendingRequest);
@@ -301,7 +303,7 @@ export class MonitorController extends Phaser.GameObjects.Container {
 
             this.scene.input.keyboard?.removeAllKeys(true, true);
 
-            this.events.emit("player:looking-end");
+            this.events.emit("player:looking-end", {});
 
             this.playUi('sfx_hover', 0.25);
 

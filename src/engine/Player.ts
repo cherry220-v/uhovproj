@@ -1,10 +1,11 @@
-import { profile } from "../src/meta/profile";
-import { ITEM_ORDER, ITEM_NAMES } from "../src/meta/items";
+import { profile } from "../meta/profile";
+import { ITEM_ORDER, ITEM_NAMES } from "../meta/items";
 import { Energy } from "./Energy";
 import {
     ITEM_ENERGY_EFFECT,
     STARTING_BURN_COUNT,
 } from "./rules";
+import { IEventEmitter } from "./events";
 
 export interface InventoryEntry {
     id: string;
@@ -17,10 +18,29 @@ export type UseItemResult =
     | { ok: false; id: string; reason: "not_owned" | "no_effect" | "already_full" | "depleted" };
 
 export class Player {
+    private eventBus!: IEventEmitter;
     public readonly energy: Energy;
 
-    constructor() {
+    private usedItems: Set<string> = new Set();
+    private nightItems: Map<string, number> = new Map();
+
+    constructor(eventBus: IEventEmitter) {
         this.energy = new Energy();
+        this.eventBus = eventBus;
+        this.eventBus.on("player:item-used", this.onItemUsed);
+    }
+
+    private onItemUsed(payload: { itemid: string; player: Player }): void {
+        switch (payload.itemid) {
+            case "burn": {
+                this.energy.restorePercent(70);
+                break;
+            }
+            case "monster": {
+                this.energy.restorePercent(100);
+                break;
+            }
+        }
     }
 
     get coins(): number {
@@ -72,6 +92,30 @@ export class Player {
             .filter((entry) => entry.count > 0);
     }
 
+    markItemUsed(id: string): void {
+        this.usedItems.add(id);
+    }
+
+    hasUsedItem(id: string): boolean {
+        return this.usedItems.has(id);
+    }
+
+    hasUsedAnyItem(): boolean {
+        return this.usedItems.size > 0;
+    }
+
+    getUsedItems(): string[] {
+        return [...this.usedItems];
+    }
+
+    getUsedItemTypesCount(): number {
+        return this.usedItems.size;
+    }
+
+    resetUsedItems(): void {
+        this.usedItems.clear();
+    }
+
     get nightsPassed(): number {
         return profile.nightsPassed;
     }
@@ -86,6 +130,8 @@ export class Player {
 
     startNight(): void {
         this.energy.resetForNight();
+        this.resetUsedItems();
+        this.clearNightItems();
     }
 
     grantStartingItems(): void {
@@ -102,6 +148,7 @@ export class Player {
         }
 
         const effect = ITEM_ENERGY_EFFECT[id];
+
         if (!effect || effect <= 0) {
             return { ok: false, id, reason: "no_effect" };
         }
@@ -111,11 +158,16 @@ export class Player {
         }
 
         const removed = this.removeItem(id, 1);
+
         if (!removed) {
             return { ok: false, id, reason: "not_owned" };
         }
 
         const restored = this.energy.restore(effect);
+
+        this.markItemUsed(id);
+        this.eventBus.emit("player:item-used", {itemid: id, player: this});
+
         return {
             ok: true,
             id,
@@ -123,4 +175,44 @@ export class Player {
             energyNow: this.energy.current,
         };
     }
+
+    grantNightItem(id: string, count = 1): void {
+        if (count <= 0) return;
+
+        this.nightItems.set(
+            id,
+            (this.nightItems.get(id) ?? 0) + count
+        );
+    }
+
+    nightItemCount(id: string): number {
+        return this.nightItems.get(id) ?? 0;
+    }
+
+    hasNightItem(id: string): boolean {
+        return this.nightItemCount(id) > 0;
+    }
+
+    removeNightItem(id: string, count = 1): boolean {
+        const current = this.nightItemCount(id);
+
+        if (count <= 0 || current < count) {
+            return false;
+        }
+
+        const remaining = current - count;
+
+        if (remaining === 0) {
+            this.nightItems.delete(id);
+        } else {
+            this.nightItems.set(id, remaining);
+        }
+
+        return true;
+    }
+
+    clearNightItems(): void {
+        this.nightItems.clear();
+    }
+    
 }

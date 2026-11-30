@@ -1,6 +1,7 @@
 import { Monster } from "./Monster";
 import type { IEventEmitter } from "../engine/events";
 import Phaser from "phaser";
+import { Player } from "../engine/Player";
 
 export interface MonsterManagerOptions {
     events: IEventEmitter;
@@ -8,10 +9,37 @@ export interface MonsterManagerOptions {
 
 export class MonsterManager {
     private monsters: Map<string, Monster> = new Map();
+    private disabledMonsters = new Set<string>();
     private events: IEventEmitter;
 
     constructor(options: MonsterManagerOptions) {
         this.events = options.events;
+
+        this.events.on("player:item-used", this.onItemUsed);
+    }
+
+    private onItemUsed(payload: { itemid: string; player: Player }): void {
+        switch (payload.itemid) {
+            case "hair": {
+                this.disableMonsterById("burda");
+                break;
+            }
+
+            case "pass_skip": {
+                this.disableMonsterById("korban_v2");
+                break;
+            }
+
+            case "chatgpt_pro": {
+                this.getById("kalambet")?.removeBehavior("special_qte");
+                break;
+            }
+
+            case "coca_tea": {
+                this.getById("kalambet")?.deactivate();
+                break;
+            }
+        }
     }
 
     public add(monster: Monster): void {
@@ -48,8 +76,21 @@ export class MonsterManager {
         return this.monsters.size;
     }
 
+    public disableMonster(monster: Monster): void {
+        this.disabledMonsters.add(monster.id);
+    }
+
+    public disableMonsterById(id: string): void {
+        this.disabledMonsters.add(id);
+    }
+
+    public isDisabled(monster: Monster): boolean {
+        return this.disabledMonsters.has(monster.id);
+    }
+
     public update(delta: number): void {
         for (const monster of this.monsters.values()) {
+            if (this.isDisabled(monster)) continue;
             monster.update(delta);
             switch (monster.state) {
             case "idle":

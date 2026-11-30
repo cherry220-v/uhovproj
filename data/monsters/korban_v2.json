@@ -1,0 +1,37 @@
+{
+    "id": "korban_v2",
+    "name": "Корбан Сергей Николаевич",
+
+    "startRoom": "1f.s",
+
+    "behaviors": [
+        {
+            "type": "default_moving",
+            "config": {
+                "default_target": "1f.2s",
+                "agression": 6,
+                "spProgression": 10,
+                "chances": {"s": 50, "sp": 30, "e": 20}
+            }
+        },
+        {
+            "type": "special_floor_attack",
+            "config": {
+                "floor": 4,
+                "duration": 5,
+                "instantDeath": false,
+                "additionalPicture": "korban_head"
+            }
+        }
+    ],
+    "deathTexts": [
+        "Еще подход",
+        "Ну это на троечку",
+        "На ДОУ пойдёшь"
+    ],
+    "sounds": {
+        "move": ["skrip_pola", "topot", "cheto_drugoye"],
+        "attack": ["svistok"],
+        "watching": ["tihiy_svistok"]
+    }
+}

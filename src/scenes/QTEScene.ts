@@ -1,6 +1,6 @@
 import Phaser from "phaser";
 import type { IEventEmitter } from "../engine/events";
-import type { SpecialActionRequest } from "../ai/behaviors/special/SpecialAction";
+import type { SpecialMinigameRequest } from "../ai/behaviors/special/SpecialAction";
 
 const QTE_CODES: string[] = [
     "tryexcept",
@@ -11,7 +11,7 @@ const QTE_CODES: string[] = [
 
 const PRINTABLE_KEY = /^[\x20-\x7e]$/;
 
-interface QTEData extends SpecialActionRequest {
+interface QTEData extends SpecialMinigameRequest {
     duration?: number;
 }
 
@@ -196,6 +196,7 @@ export class QTEScene extends Phaser.Scene {
             actionId: this.request.actionId,
             result: { success }
         });
+        this.eventsBus?.emit("player:looking-end");
 
         this.scene.resume("NightScene");
         this.scene.stop();

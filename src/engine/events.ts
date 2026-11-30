@@ -1,11 +1,6 @@
-import { SpecialActionRequest, SpecialActionResult } from "../ai/behaviors/special/SpecialAction";
+import { SpecialMinigameRequest, SpecialMinigameResult } from "../ai/behaviors/special/SpecialActionBehavior";
 import { Monster } from "../ai/Monster";
-
-export interface IEventEmitter {
-    on(event: string, fn: (...args: any[]) => void, context?: any): void;
-    off(event: string, fn: (...args: any[]) => void, context?: any): void;
-    emit(event: string, ...args: any[]): void;
-}
+import { Player } from "./Player";
 
 export interface MonsterMovedEvent {
     monsterId: string;
@@ -22,22 +17,53 @@ export interface GameEvents {
     "night:start": {nightId: number; duration: number;};
     "night:end": {gameOver: boolean;};
     "night:tick": {time: string;};
+    "night:hour-next": {};
 
     "player:move": {};
     "player:cameras": {};
     "player:door": {};
+    "player:item-used": {itemid: string, player: Player};
 
     "player:looking-end": {};
 
-    "monster:special-start": SpecialActionRequest;
+    "monster:special-start": SpecialMinigameRequest;
     "monster:special-finish": {
         monsterId: string;
         actionId: string;
-        result: SpecialActionResult;
+        result: SpecialMinigameResult;
+    };
+    "monster:mimic-sound": {monsterId: string, soundId: string, floor: number};
+    "monster:floor-attack-start": {
+        monster: Monster;
+        floor: number;
+        additionalPicture?: string;
+    };
+
+    "monster:floor-attack": {
+        monster: Monster;
+        floor: number;
+        additionalPicture?: string;
     };
     "monster:tick": MonsterTickEvent;
     "monster:move": MonsterMovedEvent;
     "monster:attack": {monster: Monster, deathText: string};
-    "monitor:minigame-pending-end": SpecialActionRequest;
-    "minigame:accept": SpecialActionRequest;
+    "monitor:minigame-pending": SpecialMinigameRequest;
+    "monitor:minigame-pending-end": SpecialMinigameRequest;
+    "minigame:accept": SpecialMinigameRequest;
+}
+
+export interface IEventEmitter<Events = GameEvents> {
+    emit<K extends keyof Events>(event: K, payload: Events[K]): boolean;
+
+    on<K extends keyof Events>(
+        event: K,
+        callback: (payload: Events[K]) => void,
+        context?: unknown
+    ): this;
+
+    off<K extends keyof Events>(
+        event: K,
+        callback: (payload: Events[K]) => void,
+        context?: unknown
+    ): this;
 }
