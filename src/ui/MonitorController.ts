@@ -48,6 +48,7 @@ export class MonitorController extends Phaser.GameObjects.Container {
     private monsters?: MonsterManager;
     private monsterSprites: Map<string, Phaser.GameObjects.Image> = new Map();
     private overlaySprites: Map<string, Phaser.GameObjects.Image[]> = new Map();
+    private cameraSound;
 
     private onKeyLeft = (event: KeyboardEvent) => {
         if (event.repeat) return;
@@ -71,6 +72,20 @@ export class MonitorController extends Phaser.GameObjects.Container {
 
     private pendingRequest: SpecialMinigameRequest | null = null;
 
+    private musicWithFade = (volume: number): void => {
+        if (!this.cameraSound?.isPlaying) {
+            this.cameraSound?.play();
+            this.cameraSound.setVolume(0);
+        }
+        this.scene.tweens.killTweensOf(this.cameraSound);
+        this.scene.tweens.add({
+            targets: this.cameraSound,
+            volume: volume,
+            duration: 3000,
+            ease: 'Linear'
+        });
+    };
+
     constructor(options: MonitorControllerOptions) {
         super(options.scene, options.x, options.y);
         this.glitchManager = new GlitchManager(this.scene);
@@ -78,6 +93,8 @@ export class MonitorController extends Phaser.GameObjects.Container {
         this.events = options.events;
         this.monitorCamera = options.camera;
         this.monsters = options.monsters;
+
+        this.cameraSound = this.scene.sound.add("camera_ambient", {loop: true});
 
         this.events.on(
             "monitor:minigame-pending",
@@ -280,10 +297,12 @@ export class MonitorController extends Phaser.GameObjects.Container {
         this.scene.input.keyboard?.off('keydown-E', this.onKeyClose);
 
         if (this.monitorOpen) {
+            this.musicWithFade(1);
             this.monitorBlur.active = false;
             this.floorMap.setVisible(true);
             this.floorMap.setMapVisible(this.floorMap.mapVisible);
             this.noSignalBg.setVisible(!hasSignal);
+            this.viewText.setVisible(true);
 
             this.scene.input.keyboard?.on('keydown-A', this.onKeyLeft);
             this.scene.input.keyboard?.on('keydown-D', this.onKeyRight);
@@ -297,9 +316,11 @@ export class MonitorController extends Phaser.GameObjects.Container {
                 duration: MONITOR_FADE_MS
             });
         } else {
+            this.musicWithFade(0);
             this.monitorBlur.active = true;
             this.floorMap.setVisible(false);
             this.noSignalBg.setVisible(false);
+            this.viewText.setVisible(false);
 
             this.scene.input.keyboard?.removeAllKeys(true, true);
 

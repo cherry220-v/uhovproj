@@ -34,8 +34,6 @@ const VIEW_TARGETS = {
     door: { fx: 0.74, fy: 0.38, zoom: 1.4 }
 } as const;
 
-type SideView = keyof typeof VIEW_TARGETS;
-
 const NIGHT_HOUR_MS = 60_000;
 const NIGHT_END_MS = 6 * NIGHT_HOUR_MS;
 const DEV_MODE = true;
@@ -89,15 +87,8 @@ export class NightScene extends Phaser.Scene {
 
     constructor() {
         super({ key: SceneKeys.NightScene });
-    }
-
-    async init(data: { night?: number }): void {
-        this.night = data?.night ?? profile.nightsPassed + 1;
         this.elapsedMs = 0;
         this.nightOver = false;
-
-        await initializeRoomData();
-        this.monsters = await MonsterRegistry.getAll();
 
         this.floorManager = new FloorManager([
             { id: 1, name: "Первый этаж" },
@@ -105,6 +96,12 @@ export class NightScene extends Phaser.Scene {
             { id: 3, name: "Третий этаж" },
             { id: 4, name: "Четвёртый этаж" }
         ]);
+    }
+
+    init(data: { night?: number, monsters: MonsterConfig[] }): void {
+        this.night = data?.night ?? profile.nightsPassed + 1;
+
+        this.monsters = data.monsters;
 
         this.nightConfig = NightRegistry.get(`night_${this.night}`);
 
@@ -177,7 +174,12 @@ export class NightScene extends Phaser.Scene {
         this.load.image('classroom-computer', 'assets/rooms/4/layers/computer.png')
         this.load.image('classroom-desk', 'assets/rooms/4/layers/desk.png')
         this.load.image('classroom-door', 'assets/rooms/4/layers/door.png')
+        this.load.image('burn-full', 'assets/rooms/4/layers/burn-full.png')
+        this.load.image('burn-crumpled', 'assets/rooms/4/layers/burn-crumpled.png')
+        this.load.image('monster-full', 'assets/rooms/4/layers/monster-full.png')
+        this.load.image('monster-crumpled', 'assets/rooms/4/layers/monster-crumpled.png')
 
+        this.load.audio('camera_ambient', 'assets/sounds/camera_ambient.mp3');
         this.load.audio('sfx_hover', 'assets/sounds/ui_hover.wav');
         this.load.audio('sfx_click', 'assets/sounds/ui_click.wav');
 
@@ -189,7 +191,6 @@ export class NightScene extends Phaser.Scene {
 
             const url = `/assets/sounds/${fileName}`;
 
-            console.log(id, url);
             this.load.audio(id, url);
         }
 
@@ -261,9 +262,24 @@ export class NightScene extends Phaser.Scene {
             this
         );
 
+        const onNightEnd = (payload: {gameOver: boolean}) => {
+            if (!payload.gameOver)
+                this.winNight();
+        }
+
+        this.bus.on("night:end", onNightEnd);
+
+        this.player.startNight();
+
+        this.player.grantNightItem("burn", 2);
+        this.player.grantNightItem("chalk", 1);
+
+        this.player.grantStartingItems();
+
         this.roomView = new RoomView({
             scene: this,
             bus: this.bus,
+            player: this.player,
             roomId: "classroomSpots.id",
             spots: { id: "1", spots: [] },
             backgroundKey: 'classroom-photo',
@@ -285,8 +301,46 @@ export class NightScene extends Phaser.Scene {
             "classroom-door",
             "classroom-door",
             { x: 1105, y: 53 },
-            () => console.log("door")
+            () => this.doorClicked()
         );
+        const burntexture = this.textures.get("burn-full").get()
+        this.roomView.addLayer(
+            "burn",
+            "burn-full",
+            { x: 760, y: 465, width: burntexture.width*0.13, height: burntexture.height*0.13},
+            () => {
+                if (!this.player.hasItem("burn")) {
+                    this.roomView.setLayerTexture("burn", "burn-crumpled");
+                    this.bus.emit("player:looking-end", {});
+                    return;
+                }
+                this.player.useItem("burn");
+                this.bus.emit("player:looking-end", {});
+                console.log("burn clicked");
+            }
+        )
+        if (!this.player.hasItem("burn"))
+            this.roomView.setLayerTexture("burn", "burn-crumpled");
+        
+        const monstertexture = this.textures.get("monster-full").get()
+        console.log(this.player.hasItem("monster"))
+        this.roomView.addLayer(
+            "monster",
+            "monster-full",
+            { x: 774, y: 474, width: monstertexture.width*0.06, height: monstertexture.height*0.06},
+            () => {
+                if (!this.player.hasItem("monster")) {
+                    this.roomView.setLayerTexture("monster", "monster-crumpled");
+                    this.bus.emit("player:looking-end", {});
+                    return;
+                }
+                this.player.useItem("monster");
+                this.bus.emit("player:looking-end", {});
+                console.log("monster clicked");
+            }
+        )
+        if (!this.player.hasItem("monster"))
+            this.roomView.setLayerTexture("monster", "monster-crumpled");
 
         this.monitorCamera = this.cameras.add(0, 0, this.scale.width, this.scale.height);
         const horrifiPlugin = new HorrifiFilterPlugin(this.plugins);
@@ -361,20 +415,15 @@ export class NightScene extends Phaser.Scene {
 
         this.uiCamera.addToRenderList(this.monitorController.floorMap);
         this.nightManager.startNight();
-
-        this.player.grantNightItem("burn", 2);
-        this.player.grantNightItem("chalk", 1);
-
-        this.player.startNight();
-        this.player.grantStartingItems();
     }
 
     update(_time: number, delta: number): void {
         if (this.nightOver) return;
-
+        this.player.energy.update(delta);
         if (this.monsterManager) this.monsterManager.update(delta);
         if (this.monitorController) this.monitorController.refresh();
 
+        if (this.player.energy.isDepleted) this.roomView.disableHotkeys();
     }
 
     public tickUpdate(payload: {time: string}): void {
@@ -382,10 +431,7 @@ export class NightScene extends Phaser.Scene {
     }
 
     private buildUi(): void {
-        const controls = ['Q — доска', 'W — дверь', 'C — компьютер', 'ESC — меню'];
-        if (DEV_MODE) {
-            controls.push('M — +1 час (отладка)');
-        }
+        const controls = ['Q — доска', 'W — дверь', 'C — компьютер'];
 
         this.hintText = this.add
             .text(400, 12, controls.join(' · '), {
@@ -432,10 +478,19 @@ export class NightScene extends Phaser.Scene {
         this.bus.emit("minigame:accept", deskMinigameEmit);
     }
 
+    private doorClicked(): void {
+        this.scene.pause();
+        this.scene.launch("DoorScene", {eventBus: this.bus});
+    }
+
     private winNight(): void {
         if (this.nightOver) return;
         this.nightOver = true;
         this.timeText.setText('6:00');
+
+        this.monitorController.floorMap.destroy();
+        this.monitorController.destroy();
+        this.roomView.destroy();
 
         const reward = profile.completeNight(this.night);
 
@@ -464,7 +519,7 @@ export class NightScene extends Phaser.Scene {
             .setDepth(DEPTH.UI + 11);
 
         const hint = this.add
-            .text(400, 375, 'Любая клавиша — в меню', {
+            .text(400, 375, 'Нажмите любую клавишу чтобы продолжить', {
                 color: '#8a8a8a',
                 fontSize: '15px'
             })
@@ -475,13 +530,21 @@ export class NightScene extends Phaser.Scene {
         this.cameras.main.ignore([title, rewardText, hint]);
 
         this.input.keyboard?.removeAllListeners();
+        let minigame: string;
+        if (Math.random() < 0.6) {
+            minigame = "RPSScene";
+        } else {
+            minigame = "DormitoryScene";
+        }
+
         this.input.keyboard?.once(Phaser.Input.Keyboard.Events.ANY_KEY_DOWN, () => {
-            this.scene.start(SceneKeys.MainMenu);
+            this.sound.stopAll();
+            this.scene.stop();
+            this.scene.start(minigame, {eventsBus: this.bus});
         });
     }
 
     private endGame(request: {monster: Monster, deathText: string}): void {
-
         this.scene.start("DeathScene", {
             monsterId: request.monster.id,
             monsterName: request.monster.name,

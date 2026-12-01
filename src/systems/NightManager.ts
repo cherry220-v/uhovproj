@@ -21,7 +21,7 @@ export class NightManager {
 
     private setFloorActive: NightManagerOptions["setFloorActive"];
 
-    private currentHour = -1;
+    private currentHour = 0;
     private minute = 0;
     private running = false;
     public gameOver = false;
@@ -39,7 +39,7 @@ export class NightManager {
         this.events.on("player:item-used", this.onItemUsed);
     }
 
-    private onItemUsed(payload: { itemid: string; player: Player }): void {
+    private onItemUsed = (payload: { itemid: string; player: Player }): void => {
         switch (payload.itemid) {
             case "pass_skip": {
                 if (this.currentHour >= 3) break;
@@ -61,7 +61,7 @@ export class NightManager {
         if (this.running) return;
 
         this.running = true;
-        this.currentHour = 0;
+        this.currentHour = -1;
         this.minute = 0;
 
         this.activateFloors();
@@ -84,7 +84,7 @@ export class NightManager {
 
         this.currentHour++;
 
-        if (this.currentHour > this.config.duration) {
+        if (this.currentHour >= this.config.duration) {
             this.finishNight();
             return;
         }
@@ -105,14 +105,16 @@ export class NightManager {
 
         this.minute++;
 
-        this.events.emit("night:tick", {
-            time: `${this.currentHour}:${String(this.minute).padStart(2, "0")}`,
-        });
-
         if (this.minute >= 60) {
             this.minute = 0;
             this.nextHour();
         }
+
+        this.events.emit("night:tick", {
+            time: `${this.currentHour}:${String(this.minute).padStart(2, "0")}`,
+        });
+
+
     }
 
     public timeStr(): string {
@@ -169,6 +171,7 @@ export class NightManager {
 
     private finishNight(): void {
         this.running = false;
+        this.timer?.remove();
 
         for (const monster of this.monsters.getAll()) {
             monster.isActive = false;

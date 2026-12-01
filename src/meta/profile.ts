@@ -59,6 +59,15 @@ class Profile {
         writeSave(this.data);
     }
 
+    getInventory(): Record<string, number> {
+        return { ...this.data.inventory };
+    }
+
+    setInventory(inventory: Record<string, number>): void {
+        this.data.inventory = { ...inventory };
+        writeSave(this.data);
+    }
+
     removeItem(id: string, count = 1): boolean {
         if (this.itemCount(id) < count) return false;
         const left = this.itemCount(id) - count;
@@ -75,5 +84,5 @@ class Profile {
 }
 
 export const profile = new Profile();
-// profile.reset();
+profile.reset();
 profile.money = 9999;

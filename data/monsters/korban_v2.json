@@ -8,7 +8,7 @@
         {
             "type": "default_moving",
             "config": {
-                "default_target": "1f.2s",
+                "default_target": "4f.1s",
                 "agression": 6,
                 "spProgression": 10,
                 "chances": {"s": 50, "sp": 30, "e": 20}

@@ -20,6 +20,7 @@ export type UseItemResult =
 export class Player {
     private eventBus!: IEventEmitter;
     public readonly energy: Energy;
+    private inventoryData: Map<string, number> = new Map();
 
     private usedItems: Set<string> = new Set();
     private nightItems: Map<string, number> = new Map();
@@ -27,10 +28,27 @@ export class Player {
     constructor(eventBus: IEventEmitter) {
         this.energy = new Energy();
         this.eventBus = eventBus;
+        const savedInventory = profile.getInventory();
+        this.inventoryData = new Map(
+            Object.entries(savedInventory)
+        );
+
         this.eventBus.on("player:item-used", this.onItemUsed);
+        this.eventBus.on("player:item-gotf", this.itemGotF);
+
+        this.eventBus.on("night:end", this.saveInventory)
     }
 
-    private onItemUsed(payload: { itemid: string; player: Player }): void {
+
+    private saveInventory = (payload: {gameOver: boolean}) => {
+        profile.setInventory(
+            Object.fromEntries(this.inventoryData)
+        );
+
+        this.clearNightItems();
+    }
+
+    private onItemUsed = (payload: { itemid: string; player: Player }): void => {
         switch (payload.itemid) {
             case "burn": {
                 this.energy.restorePercent(70);
@@ -41,6 +59,9 @@ export class Player {
                 break;
             }
         }
+    }
+    private itemGotF = (payload: {itemid: string, count?: number}) => {
+        this.addItem(payload.itemid, payload.count);
     }
 
     get coins(): number {
@@ -67,7 +88,8 @@ export class Player {
     }
 
     itemCount(id: string): number {
-        return profile.itemCount(id);
+        return (this.inventoryData.get(id) ?? 0)
+            + this.nightItemCount(id);
     }
 
     hasItem(id: string): boolean {
@@ -75,15 +97,22 @@ export class Player {
     }
 
     addItem(id: string, count = 1): void {
-        profile.addItem(id, count);
-    }
+        if (count <= 0) return;
 
-    removeItem(id: string, count = 1): boolean {
-        return profile.removeItem(id, count);
+        this.inventoryData.set(
+            id,
+            (this.inventoryData.get(id) ?? 0) + count
+        );
     }
 
     inventory(): InventoryEntry[] {
-        return ITEM_ORDER
+        const ids = new Set([
+            ...ITEM_ORDER,
+            ...this.inventoryData.keys(),
+            ...this.nightItems.keys(),
+        ]);
+
+        return [...ids]
             .map((id) => ({
                 id,
                 name: ITEM_NAMES[id] ?? id,
@@ -132,6 +161,10 @@ export class Player {
         this.energy.resetForNight();
         this.resetUsedItems();
         this.clearNightItems();
+
+        this.inventoryData = new Map(
+            Object.entries(profile.getInventory())
+        );
     }
 
     grantStartingItems(): void {
@@ -163,15 +196,13 @@ export class Player {
             return { ok: false, id, reason: "not_owned" };
         }
 
-        const restored = this.energy.restore(effect);
-
         this.markItemUsed(id);
         this.eventBus.emit("player:item-used", {itemid: id, player: this});
 
         return {
             ok: true,
             id,
-            energyRestored: restored,
+            energyRestored: 0,
             energyNow: this.energy.current,
         };
     }
@@ -191,6 +222,35 @@ export class Player {
 
     hasNightItem(id: string): boolean {
         return this.nightItemCount(id) > 0;
+    }
+
+    removeItem(id: string, count = 1): boolean {
+        if (count <= 0 || this.itemCount(id) < count) {
+            return false;
+        }
+
+        let remaining = count;
+
+        const nightCount = this.nightItemCount(id);
+        const fromNight = Math.min(nightCount, remaining);
+
+        if (fromNight > 0) {
+            this.removeNightItem(id, fromNight);
+            remaining -= fromNight;
+        }
+
+        if (remaining > 0) {
+            const current = this.inventoryData.get(id) ?? 0;
+            const left = current - remaining;
+
+            if (left > 0) {
+                this.inventoryData.set(id, left);
+            } else {
+                this.inventoryData.delete(id);
+            }
+        }
+
+        return true;
     }
 
     removeNightItem(id: string, count = 1): boolean {

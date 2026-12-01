@@ -18,7 +18,7 @@ export class MonsterManager {
         this.events.on("player:item-used", this.onItemUsed);
     }
 
-    private onItemUsed(payload: { itemid: string; player: Player }): void {
+    private onItemUsed = (payload: { itemid: string; player: Player }): void => {
         switch (payload.itemid) {
             case "hair": {
                 this.disableMonsterById("burda");

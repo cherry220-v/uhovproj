@@ -54,8 +54,8 @@ const config: Phaser.Types.Core.GameConfig = {
             }
         ]
     },
-    // scene: [NightScene, MainMenu, DeskScene, DoorScene, ShopScene, QTEScene, DormitoryScene, RPSScene, DeathScene]
-    scene: [MainMenu, DormitoryScene, NightScene, DeskScene, DoorScene, ShopScene, QTEScene, DeathScene]
+    // scene: [RPSScene, NightScene, MainMenu, DeskScene, DoorScene, ShopScene, QTEScene, DormitoryScene, DeathScene]
+    scene: [MainMenu, DormitoryScene, NightScene, DeskScene, DoorScene, ShopScene, QTEScene, RPSScene, DeathScene]
 };
 
 const game = new Phaser.Game(config);

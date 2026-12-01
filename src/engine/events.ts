@@ -23,6 +23,7 @@ export interface GameEvents {
     "player:cameras": {};
     "player:door": {};
     "player:item-used": {itemid: string, player: Player};
+    "player:item-gotf": {itemid: string, count?: number};
 
     "player:looking-end": {};
 

@@ -5,6 +5,8 @@ import { GlitchManager } from '../effects/GlitchManager';
 
 import { profile } from '../meta/profile';
 import { MonsterConfig } from '../ai/MonsterFactory';
+import { MonsterRegistry } from '../ai/MonsterRegistry';
+import { initializeRoomData } from './Cameras';
 
 const MUSIC_FADE_IN_MS = 3000;
 const MUSIC_FADE_OUT_MS = 1000;
@@ -225,7 +227,17 @@ export class MainMenu extends Phaser.Scene {
             clickSound: 'sfx_click',
             fadeOutMs: SCREEN_FADE_OUT_MS,
             onFadeStart: () => this.fadeOutMusic(),
-            onClick: () => this.scene.start(SceneKeys.NightScene)
+            onClick: () => {
+                const start = async (night: number) => {
+                    await initializeRoomData();
+                    const monsters = await MonsterRegistry.getAll();
+                    this.scene.start(SceneKeys.NightScene, {
+                        night,
+                        monsters
+                    })
+                }
+                start(this.selectedNight);
+            }
         });
         
         this.updateMenuUi();

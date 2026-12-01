@@ -7,7 +7,7 @@ import { JumpscareManager } from '../engine/JumpscareManager';
 type GameState = 'waiting' | 'active' | 'won' | 'lost';
 
 export class DormitoryScene extends Phaser.Scene {
-    private eventsBus: IEventEmitter | undefined;
+    private eventsBus!: IEventEmitter;
     private jumpscare!: JumpscareManager;
     
     private readonly TICK_MS = 1000;
@@ -58,6 +58,10 @@ export class DormitoryScene extends Phaser.Scene {
         super('DormitoryScene');
     }
     
+    init(data: {eventsBus: IEventEmitter}) {
+        this.eventsBus = data.eventsBus;
+    }
+
     preload(): void {
         this.load.image('gosha', 'assets/monsters/gosha.png');
         this.load.audio('gosha_scream', 'assets/sounds/gosha_scream.mp3');
@@ -343,12 +347,10 @@ export class DormitoryScene extends Phaser.Scene {
 
         this.monster.setVisible(false);
 
-        this.eventsBus?.emit("monster:special-finish", {
-            monsterId: this.request.monsterId,
-            actionId: this.request.actionId,
-            result: { success: false }
-        });
-        this.eventsBus?.emit("player:looking-end", {});
+        if (Math.random() > 0.5)
+            this.eventsBus?.emit("player:item-gotf", {itemid: "koshkina_skip"});
+
+        // this.eventsBus?.emit("player:looking-end", {});
 
         this.continueText.setVisible(true);
     }
@@ -363,12 +365,7 @@ export class DormitoryScene extends Phaser.Scene {
         this.monster.setVisible(false);
         this.jumpscare.play('gosha', 'gosha_scream');
 
-        this.eventsBus?.emit("monster:special-finish", {
-            monsterId: this.request.monsterId,
-            actionId: this.request.actionId,
-            result: { success: false }
-        });
-        this.eventsBus?.emit("player:looking-end", {});
+        // this.eventsBus?.emit("player:looking-end", {});
 
         this.continueText.setVisible(true);
     }

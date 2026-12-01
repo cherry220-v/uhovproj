@@ -1,0 +1,58 @@
+{
+    "id": 8,
+    "duration": 999,
+    "hours": {
+        "1": {
+            "activeMonsters": [
+                {
+                    "id": "korban_v1",
+                    "intelligence": 10
+                },
+                {
+                    "id": "korban_v2",
+                    "intelligence": 10
+                },
+                {
+                    "id": "korban_v11",
+                    "intelligence": 10
+                },
+                {
+                    "id": "korban_v12",
+                    "intelligence": 10
+                },
+                {
+                    "id": "korban_v13",
+                    "intelligence": 10
+                },
+                {
+                    "id": "kalambet",
+                    "intelligence": 10
+                },
+                {
+                    "id": "zinko_v1",
+                    "intelligence": 10
+                },
+                {
+                    "id": "mimic",
+                    "intelligence": 10
+                },
+                {
+                    "id": "blob",
+                    "intelligence": 10
+                },
+                {
+                    "id": "manakova",
+                    "intelligence": 10
+                },
+                {
+                    "id": "burda",
+                    "intelligence": 10
+                },
+                {
+                    "id": "uhov",
+                    "intelligence": 10
+                }
+            ]
+        }
+    }
+}

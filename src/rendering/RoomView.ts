@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { DEPTH } from './depth';
 import type { IEventEmitter } from '../engine/events';
+import { Player } from '../engine/Player';
 
 export interface RoomSize {
     width: number;
@@ -22,6 +23,7 @@ export interface RoomSpotsData {
 export interface RoomViewOptions {
     scene: Phaser.Scene;
     bus: IEventEmitter;
+    player: Player;
     roomId: string;
     backgroundKey: string;
     backgroundSize: RoomSize;
@@ -32,15 +34,17 @@ const PAN_MS = 450;
 
 const ROOM_SIZE = { width: 1600, height: 702 };
 type RoomLayers = "none" | "classroom-computer" | "classroom-desk" | "classroom-door";
-const RoomLayersCoords: Record<string, {fx: number, fy: number, zoom: number}> = {
-    "none": { fx: 0.45, fy: 0.5, zoom: 1 },
-    "classroom-computer": { fx: 0.46, fy: 0.62, zoom: 1.8 },
-    "classroom-desk": { fx: 0.27, fy: 0.3, zoom: 1.3 },
-    "classroom-door": { fx: 0.74, fy: 0.38, zoom: 1.4 }
+const RoomLayersCoords: Record<string, {fx: number, fy: number, zoom: number, activeLayers: string[]}> = {
+    "none": { fx: 0.45, fy: 0.5, zoom: 1, activeLayers: [] },
+    "classroom-computer": { fx: 0.46, fy: 0.62, zoom: 1.8, activeLayers: ["classroom-computer", "burn", "monster"] },
+    "classroom-desk": { fx: 0.27, fy: 0.3, zoom: 1.3, activeLayers: ["classroom-desk"] },
+    "classroom-door": { fx: 0.74, fy: 0.38, zoom: 1.4, activeLayers: ["classroom-door"] },
+
 } as const;
 
 export class RoomView {
     public readonly roomId: string;
+    private player: Player;
 
     private readonly scene: Phaser.Scene;
     private readonly bus: IEventEmitter;
@@ -50,6 +54,9 @@ export class RoomView {
     private readonly fgLayer: Phaser.GameObjects.Layer;
     private readonly backgroundKey?: string;
     private readonly backgroundSize?: RoomSize;
+
+    private energyBar!: Phaser.GameObjects.Graphics;
+    private energyText!: Phaser.GameObjects.Text;
 
     private readonly spots: Map<string, RoomSpot> = new Map();
 
@@ -68,7 +75,7 @@ export class RoomView {
     private onDeskKey = () => this.lookAt("classroom-desk");
     private onDoorKey = () => this.lookAt("classroom-door");
     private onComputerKey = () => this.lookAt("classroom-computer");
-
+    private onNightTick = (payload: {time: string}) => this.drawEnergy(this.player.energy.current, this.player.energy.max);
     private onLookingEnd = () => {
         this.activeLayer = "none";
 
@@ -84,10 +91,15 @@ export class RoomView {
         this.roomId = options.roomId;
         this.backgroundKey = options.backgroundKey;
         this.backgroundSize = options.backgroundSize;
+        this.player = options.player;
+        const width = this.scene.scale.width;
+        const height = this.scene.scale.height;
 
         this.bus.on("player:looking-end", this.onLookingEnd,
             this
         );
+
+        this.bus.on("night:tick", this.onNightTick);
 
         for (const spot of options.spots.spots) {
             this.spots.set(spot.id, spot);
@@ -96,6 +108,27 @@ export class RoomView {
         this.bgLayer = this.scene.add.layer().setDepth(DEPTH.ROOM_BG);
         this.monsterLayer = this.scene.add.layer().setDepth(DEPTH.MONSTER);
         this.fgLayer = this.scene.add.layer().setDepth(DEPTH.FOREGROUND);
+
+        this.energyBar = this.scene.add.graphics()
+            .setScrollFactor(0)
+            .setDepth(DEPTH.UI+90);
+
+        this.energyText = this.scene.add.text(
+            154,
+            height - 48,
+            "",
+            {
+                fontSize: "16px",
+                color: "#ffffff",
+                fontFamily: "Arial"
+            }
+        )
+            .setOrigin(1, 1)
+            .setScrollFactor(0)
+            .setDepth(DEPTH.UI+9);
+        
+        this.fgLayer.add(this.energyBar);
+        this.fgLayer.add(this.energyText);
 
         this.buildBackground();
         this.buildFurniture();
@@ -118,10 +151,32 @@ export class RoomView {
         this.enableHotkeys();
     }
 
+    private drawEnergy(current: number, max: number): void {
+        const width = 180;
+        const height = 14;
+        const x = 34;
+        const y = this.scene.scale.height - height - 24;
+
+        const ratio = Phaser.Math.Clamp(current / max, 0, 1);
+
+        this.energyBar.clear();
+
+        this.energyBar.fillStyle(0x222222, 0.85);
+        this.energyBar.fillRoundedRect(x, y, width, height, 4);
+
+        this.energyBar.fillStyle(
+            ratio > 0.3 ? 0x69c36e : 0xc03939,
+            1
+        );
+        this.energyBar.fillRoundedRect(x, y, width * ratio, height, 4);
+
+        this.energyText.setText(`Энергия: ${Math.ceil(current)} / ${max}`);
+    }
+
     public addLayer(
         name: string,
         textureId: string,
-        pos: { x: number; y: number },
+        pos: { x: number; y: number; width?: number, height?: number },
         onClick: () => void
     ): void {
         this.onLayerClick[name] = onClick;
@@ -130,10 +185,11 @@ export class RoomView {
             .setOrigin(0, 0)
             .setDepth(DEPTH.ROOM_BG + 2);
         layer.setTint(0x999999);
+        if (pos.width && pos.height)
+            layer.setDisplaySize(pos.width, pos.height);
 
         layer.on("pointerdown", () => {
             if (!this.layersInteractive) return;
-            if (this.activeLayer !== name) return;
 
             this.disableHotkeys();
             this.setLayersInteractive(false);
@@ -145,6 +201,10 @@ export class RoomView {
         this.bgLayer.add(layer);
 
         this.setLayerInteractive(name, false);
+    }
+
+    public setLayerTexture(name: string, texture: string): void {
+        this.roomLayers[name]?.setTexture(texture);
     }
 
     public setLayerInteractive(layer: string, enabled: boolean): void {
@@ -162,7 +222,7 @@ export class RoomView {
         this.layersInteractive = enabled;
 
         for (const [name, layer] of Object.entries(this.roomLayers)) {
-            if (enabled && this.activeLayer === name) {
+            if (enabled) {
                 layer.setInteractive({ useHandCursor: true });
             } else {
                 layer.disableInteractive();
@@ -176,9 +236,15 @@ export class RoomView {
     }
 
     public destroy(): void {
+        this.bus.off("night:tick", this.onNightTick);
+        this.bus.off("player:looking-end", this.onLookingEnd, this);
+
         this.bgLayer.destroy();
         this.monsterLayer.destroy();
         this.fgLayer.destroy();
+
+        this.energyBar.destroy();
+        this.energyText.destroy();
     }
 
     private buildBackground(): void {
@@ -269,7 +335,9 @@ export class RoomView {
 
             onComplete: () => {
                 if (this.activeLayer !== "none") {
-                    this.setLayerInteractive(this.activeLayer, true);
+                    RoomLayersCoords[this.activeLayer].activeLayers.forEach(l => {
+                        this.setLayerInteractive(l, true);                        
+                    });
                     this.layersInteractive = true;
                     this.enableHotkeys();
                 } else {
