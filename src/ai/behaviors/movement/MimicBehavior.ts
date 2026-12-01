@@ -52,8 +52,8 @@ export class SpecialMimicBehavior implements IBehavior {
 
         const soundId = Phaser.Utils.Array.GetRandom(
             this.config.monsterIds
-        );
-
+        )+"_walk";
+        
         this.events.emit("monster:mimic-sound", {
             monsterId: monster.id,
             soundId,

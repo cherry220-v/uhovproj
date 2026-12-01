@@ -193,7 +193,7 @@ export class DeathScene extends Phaser.Scene {
 
         this.createGlitch();
 
-        this.createVignette();
+        // this.createVignette();
 
         this.createShake();
     }

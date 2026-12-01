@@ -4,6 +4,7 @@ import { SceneKeys } from './SceneKeys';
 import { GlitchManager } from '../effects/GlitchManager';
 
 import { profile } from '../meta/profile';
+import { MonsterConfig } from '../ai/MonsterFactory';
 
 const MUSIC_FADE_IN_MS = 3000;
 const MUSIC_FADE_OUT_MS = 1000;
@@ -29,6 +30,55 @@ export class MainMenu extends Phaser.Scene {
     }
 
     preload(): void {
+        const width = this.scale.width;
+        const height = this.scale.height;
+
+        const progressBar = this.add.graphics();
+        const progressBox = this.add.graphics();
+
+        progressBox.fillStyle(0x222222, 0.8);
+        progressBox.fillRect(width / 2 - 160, height / 2 - 25, 320, 50);
+
+        const loadingText = this.add.text(
+            width / 2,
+            height / 2 - 50,
+            "Загрузка...",
+            {
+                fontSize: "20px",
+                color: "#ffffff"
+            }
+        ).setOrigin(0.5);
+
+        const percentText = this.add.text(
+            width / 2,
+            height / 2,
+            "0%",
+            {
+                fontSize: "18px",
+                color: "#ffffff"
+            }
+        ).setOrigin(0.5);
+
+        this.load.on("progress", (value: number) => {
+            percentText.setText(`${Math.floor(value * 100)}%`);
+
+            progressBar.clear();
+            progressBar.fillStyle(0xffffff, 1);
+            progressBar.fillRect(
+                width / 2 - 150,
+                height / 2 - 15,
+                300 * value,
+                30
+            );
+        });
+
+        this.load.once("complete", () => {
+            progressBar.destroy();
+            progressBox.destroy();
+            loadingText.destroy();
+            percentText.destroy();
+        });
+
         this.load.audio('theme', ['assets/sounds/theme.ogg']);
         this.load.audio('sfx_hover', 'assets/sounds/ui_hover.wav');
         this.load.audio('sfx_click', 'assets/sounds/ui_click.wav');
@@ -51,7 +101,6 @@ export class MainMenu extends Phaser.Scene {
             this.tweens.add({
                 targets: this.music,
                 volume: 0.5,
-                // volume: 0,
                 duration: 3000,
                 ease: 'Linear'
             });
@@ -218,6 +267,8 @@ export class MainMenu extends Phaser.Scene {
 
         this.prevButton.setAlpha(this.selectedNight > 1 ? 1 : 0.35);
         this.nextButton.setAlpha(this.selectedNight < maxNight ? 1 : 0.35);
+        this.prevButton.setActive(this.selectedNight > 1 ? true : false);
+        this.prevButton.setActive(this.selectedNight > maxNight ? true : false);
     }
 
     private fadeOutMusic(): void {

@@ -1,8 +1,4 @@
-import floor1Cameras from '../../data/rooms/1/camera_view.json';
-import floor2Cameras from '../../data/rooms/2/camera_view.json';
-import floor3Cameras from '../../data/rooms/3/camera_view.json';
-import floor4Cameras from '../../data/rooms/4/camera_view.json';
-import { FloorManager } from '../engine/FloorManager';
+import type { FloorManager } from '../engine/FloorManager';
 
 interface RoomModuleData {
     id?: string;
@@ -14,10 +10,19 @@ interface RoomModuleData {
     isSpecial?: boolean;
 }
 
-const roomModules = import.meta.glob<RoomModuleData>('../../data/rooms/**/?f*.json', {
-    eager: true,
-    import: 'default',
-});
+export const roomModules = import.meta.glob<RoomModuleData>(
+    '../../data/rooms/**/?f*.json',
+    {
+        import: 'default',
+    }
+);
+
+const floorModules = import.meta.glob<{ cameras: string[] }>(
+    '../../data/rooms/*/camera_view.json',
+    {
+        import: 'default',
+    }
+);
 
 export interface CameraData {
     id: string;
@@ -41,24 +46,61 @@ interface CameraInfo {
     name: string;
     active: boolean;
 }
-
 export const cameraDataMap: Record<string, CameraInfo> = {};
-
 const roomNameMap: Record<string, string> = {};
 
-for (const data of Object.values(roomModules)) {
-    if (data?.id) {
-        roomNameMap[data.id] = data.name ?? data.id;
-    }
+export let floorMap: Record<number, { cameras: string[] } | undefined> = {};
 
-    if (!data?.cameras) continue;
+let initialized = false;
+let initialization: Promise<void> | undefined;
 
-    for (const [cameraId, cameraConfig] of Object.entries(data.cameras)) {
-        cameraDataMap[cameraId] = {
-            name: data.name ?? cameraId,
-            active: cameraConfig?.active ?? true,
-        };
-    }
+export function initializeRoomData(): Promise<void> {
+    if (initialized) return Promise.resolve();
+
+    if (initialization) return initialization;
+
+    initialization = (async () => {
+        const roomData = await Promise.all(
+            Object.values(roomModules).map(loader => loader())
+        );
+
+        for (const data of roomData) {
+            if (data?.id) {
+                roomNameMap[data.id] = data.name ?? data.id;
+            }
+
+            if (!data?.cameras) continue;
+
+            for (const [cameraId, cameraConfig] of Object.entries(data.cameras)) {
+                cameraDataMap[cameraId] = {
+                    name: data.name ?? cameraId,
+                    active: cameraConfig?.active ?? true,
+                };
+            }
+        }
+
+        const floorData = await Promise.all(
+            Object.entries(floorModules).map(async ([path, loader]) => ({
+                floor: Number(path.match(/\/(\d+)\/camera_view\.json$/)?.[1]),
+                config: await loader(),
+            }))
+        );
+
+        const map: Record<number, { cameras: string[] }> = {};
+
+        for (const { floor, config } of floorData) {
+            if (!floor) continue;
+
+            map[floor] = {
+                cameras: config.cameras.map(normalizeCameraId),
+            };
+        }
+
+        floorMap = map;
+        initialized = true;
+    })();
+
+    return initialization;
 }
 
 export function getRoomIdFromCamera(cameraId: string): string {
@@ -74,27 +116,6 @@ function normalizeCameraId(cameraId: string): string {
 
     return cameraId;
 }
-
-function buildFloorMap(): Record<number, { cameras: string[] } | undefined> {
-    const raw: Record<number, { cameras: string[] }> = {
-        1: floor1Cameras,
-        2: floor2Cameras,
-        3: floor3Cameras,
-        4: floor4Cameras
-    };
-
-    const map: Record<number, { cameras: string[] } | undefined> = {};
-
-    for (const [floor, config] of Object.entries(raw)) {
-        map[Number(floor)] = {
-            cameras: (config.cameras ?? []).map(normalizeCameraId)
-        };
-    }
-
-    return map;
-}
-
-export const floorMap: Record<number, { cameras: string[] } | undefined> = buildFloorMap();
 
 export function getCameraName(camera: string): string {
     return cameraDataMap[camera]?.name

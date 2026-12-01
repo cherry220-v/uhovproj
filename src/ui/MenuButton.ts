@@ -145,6 +145,8 @@ export class MenuButton extends Phaser.GameObjects.Container {
         });
     };
 
+    public setButtonActive(b: boolean): void {this.activated = b; this.update();}
+
     private activate(): void {
         if (!this.fadeOutMs) {
             this.onClick();

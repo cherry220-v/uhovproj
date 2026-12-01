@@ -7,12 +7,12 @@ import { FloorMapUI, floorTextureKey } from '../ui/FloorMapUI';
 import { profile, moneyWord } from '../meta/profile';
 import { ITEM_NAMES, ITEM_ORDER } from '../meta/items';
 
-import { floorMap } from './Cameras'
+import { floorMap, initializeRoomData } from './Cameras'
 import { MonitorController } from '../ui/MonitorController';
 import { MinigameManager } from '../ai/behaviors/special/MinigameManager';
 import { MonsterManager } from '../ai/MonsterManager';
 import { MonsterRegistry } from '../ai/MonsterRegistry';
-import { MonsterFactory } from '../ai/MonsterFactory';
+import { MonsterConfig, MonsterFactory } from '../ai/MonsterFactory';
 import { buildRoomGraph } from '../engine/RoomRegistry';
 import { getLayerAssets } from '../rendering/CameraLayers';
 import { SpecialMinigameRequest } from '../ai/behaviors/special/SpecialActionBehavior';
@@ -74,6 +74,9 @@ export class NightScene extends Phaser.Scene {
     private elapsedMs = 0;
     private nightOver = false;
 
+    private roomDataReady!: Promise<void>;
+    private monsters!: MonsterConfig[];
+
     private onMonsterAttack = (request: {monster: Monster, deathText: string}) => {
         if (this.nightManager.gameOver) return;
         this.roomView.disableHotkeys();
@@ -88,12 +91,13 @@ export class NightScene extends Phaser.Scene {
         super({ key: SceneKeys.NightScene });
     }
 
-    init(data: { night?: number }): void {
+    async init(data: { night?: number }): void {
         this.night = data?.night ?? profile.nightsPassed + 1;
         this.elapsedMs = 0;
         this.nightOver = false;
 
-        this.player = new Player(this.bus);
+        await initializeRoomData();
+        this.monsters = await MonsterRegistry.getAll();
 
         this.floorManager = new FloorManager([
             { id: 1, name: "Первый этаж" },
@@ -114,22 +118,83 @@ export class NightScene extends Phaser.Scene {
     }
 
     preload(): void {
+        const width = this.scale.width;
+        const height = this.scale.height;
+
+        const progressBar = this.add.graphics();
+        const progressBox = this.add.graphics();
+
+        progressBox.fillStyle(0x222222, 0.8);
+        progressBox.fillRect(width / 2 - 160, height / 2 - 25, 320, 50);
+
+        const loadingText = this.add.text(
+            width / 2,
+            height / 2 - 50,
+            "Загрузка...",
+            {
+                fontSize: "20px",
+                color: "#ffffff"
+            }
+        ).setOrigin(0.5);
+
+        const percentText = this.add.text(
+            width / 2,
+            height / 2,
+            "0%",
+            {
+                fontSize: "18px",
+                color: "#ffffff"
+            }
+        ).setOrigin(0.5);
+
+        this.load.on("progress", (value: number) => {
+            percentText.setText(`${Math.floor(value * 100)}%`);
+
+            progressBar.clear();
+            progressBar.fillStyle(0xffffff, 1);
+            progressBar.fillRect(
+                width / 2 - 150,
+                height / 2 - 15,
+                300 * value,
+                30
+            );
+        });
+
+        this.load.once("complete", () => {
+            progressBar.destroy();
+            progressBox.destroy();
+            loadingText.destroy();
+            percentText.destroy();
+        });
+
+        this.load.on('loaderror', (file: Phaser.Loader.File) => {
+            console.error(
+                `[LOAD ERROR] key=${file.key}, type=${file.type}, url=${file.src}`
+            );
+        });
+
         this.load.image('classroom-photo', 'assets/rooms/4/4f.420.b.jpg');
         this.load.image('classroom-computer', 'assets/rooms/4/layers/computer.png')
         this.load.image('classroom-desk', 'assets/rooms/4/layers/desk.png')
         this.load.image('classroom-door', 'assets/rooms/4/layers/door.png')
 
-        this.load.audio('scream_1', 'assets/sounds/scream_1.wav');
         this.load.audio('sfx_hover', 'assets/sounds/ui_hover.wav');
         this.load.audio('sfx_click', 'assets/sounds/ui_click.wav');
 
-        this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, (file: Phaser.Loader.File) => {
-            console.warn(`Не загрузился ассет: ${file.key} (${file.url})`);
-        });
+        const soundFiles = import.meta.glob('../../public/assets/sounds/*.{mp3,wav,ogg}');
 
-        for (let floor = 1; floor <= 4; floor++) {
-            this.load.image(floorTextureKey(floor), `assets/ui/floors/floor_${floor}.png`);
+        for (const path of Object.keys(soundFiles)) {
+            const fileName = path.split('/').pop();
+            const id = fileName!.replace(/\.(mp3|wav|ogg)$/i, '');
+
+            const url = `/assets/sounds/${fileName}`;
+
+            console.log(id, url);
+            this.load.audio(id, url);
         }
+
+        for (let floor = 1; floor <= 4; floor++)
+            this.load.image(floorTextureKey(floor), `assets/ui/floors/floor_${floor}.png`);
 
         this.floorManager.getActiveFloors().forEach(floor => {
             const cameras = floorMap[floor.id]?.cameras ?? [];
@@ -139,21 +204,19 @@ export class NightScene extends Phaser.Scene {
             }
         });
 
-        for (const config of MonsterRegistry.getAll()) {
+        for (const config of this.monsters)
             this.load.image(`monster_${config.id}`, `assets/monsters/${config.id}.png`);
-        }
-
-        for (const asset of getLayerAssets()) {
+        for (const asset of getLayerAssets())
             this.load.image(asset.key, `assets/rooms/${asset.floor}/layers/${asset.file}.png`);
-        }
     }
 
-    create(): void {
+    async create(): Promise<void> {
         this.cameras.main.fadeIn(1000, 0, 0, 0);
 
         this.sound.stopByKey('theme');
 
         this.bus = new Phaser.Events.EventEmitter();
+        this.player = new Player(this.bus);
         this.monsterManager = new MonsterManager({events: this.bus});
         this.nightManager = new NightManager(this.nightConfig!, {
             monsters: this.monsterManager,
@@ -171,12 +234,12 @@ export class NightScene extends Phaser.Scene {
 
         const monsterFactory = new MonsterFactory({
             events: this.bus,
-            graph: buildRoomGraph()
+            graph: await buildRoomGraph()
         });
 
         this.jumpscare = new JumpscareManager(this);
 
-        for (const config of MonsterRegistry.getAll()) {
+        for (const config of await MonsterRegistry.getAll()) {
             this.monsterManager.add(monsterFactory.create(config));
         }
 
@@ -309,8 +372,8 @@ export class NightScene extends Phaser.Scene {
     update(_time: number, delta: number): void {
         if (this.nightOver) return;
 
-        this.monsterManager.update(delta);
-        this.monitorController.refresh();
+        if (this.monsterManager) this.monsterManager.update(delta);
+        if (this.monitorController) this.monitorController.refresh();
 
     }
 

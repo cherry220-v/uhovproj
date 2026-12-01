@@ -75,4 +75,5 @@ class Profile {
 }
 
 export const profile = new Profile();
-profile.reset();
+// profile.reset();
+profile.money = 9999;

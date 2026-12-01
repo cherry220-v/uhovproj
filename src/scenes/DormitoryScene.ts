@@ -2,11 +2,13 @@ import Phaser from 'phaser';
 import { IEventEmitter } from '../engine/events';
 import { SpecialMinigameRequest } from '../ai/behaviors/special/SpecialActionBehavior';
 import { DEPTH } from '../rendering/depth';
+import { JumpscareManager } from '../engine/JumpscareManager';
 
 type GameState = 'waiting' | 'active' | 'won' | 'lost';
 
 export class DormitoryScene extends Phaser.Scene {
     private eventsBus: IEventEmitter | undefined;
+    private jumpscare!: JumpscareManager;
     
     private readonly TICK_MS = 1000;
     private readonly SPAWN_DELAY_MS = 3000;
@@ -34,7 +36,6 @@ export class DormitoryScene extends Phaser.Scene {
     private monster!: Phaser.GameObjects.Image;
 
     private darkness!: Phaser.GameObjects.Rectangle;
-    private flashlightBeam!: Phaser.GameObjects.Ellipse;
 
     private statusText!: Phaser.GameObjects.Text;
     private flashlightText!: Phaser.GameObjects.Text;
@@ -43,13 +44,14 @@ export class DormitoryScene extends Phaser.Scene {
     private continueText!: Phaser.GameObjects.Text;
 
     private request!: SpecialMinigameRequest;
+    private flashlightAudio!: Phaser.Sound.BaseSound;
 
     private readonly monsterPositions = [
-        { x: 400, y: 245, scale: 0.15 }, // 0 — дальний конец коридора
-        { x: 475, y: 280, scale: 0.25 }, // 1 — дальняя часть прохода
-        { x: 425, y: 335, scale: 0.40 }, // 2 — середина коридора
-        { x: 365, y: 395, scale: 0.65 }, // 3 — перед кабинетом
-        { x: 280, y: 450, scale: 1.00 }, // 4 — кабинет
+        { x: 565, y: 165, scale: 0.1 },
+        { x: 550, y: 180, scale: 0.13 },
+        { x: 575, y: 200, scale: 0.17 },
+        { x: 550, y: 395, scale: 0.55 },
+        { x: 385, y: 450, scale: 1.00 },
     ];
 
     constructor() {
@@ -58,11 +60,18 @@ export class DormitoryScene extends Phaser.Scene {
     
     preload(): void {
         this.load.image('gosha', 'assets/monsters/gosha.png');
-        this.load.image('dormitory-background', 'assets/interior/d-bg.png');
+        this.load.audio('gosha_scream', 'assets/sounds/gosha_scream.mp3');
+        this.load.image('dormitory-background', 'assets/interior/d-bg.jpg');
+        this.load.audio('flashlight_toggle', 'assets/sounds/ui_hover.wav');
+        this.load.audio('dormitory_ambient', 'assets/sounds/dormitory_ambient.mp3');
+        this.load.audio('door_close', 'assets/sounds/door_close.mp3');
     }
 
     create(): void {
         this.state = 'waiting';
+        this.jumpscare = new JumpscareManager(this);
+        this.flashlightAudio = this.sound.add('flashlight_toggle');
+        this.sound.add('dormitory_ambient').play({loop: true});
 
         this.monsterPosition = 0;
         this.spawnTimer = 0;
@@ -77,9 +86,17 @@ export class DormitoryScene extends Phaser.Scene {
         const height = this.scale.height;
         const centerX = width / 2;
         const centerY = height / 2;
+        this.lights.enable();
 
         this.background = this.add.image(0, 0, 'dormitory-background')
+            .setDisplaySize(width+300, height)
+            .setScrollFactor(0)
             .setOrigin(0, 0);
+        this.background.setLighting(false);
+
+        const lampLight = this.lights.addLight(400, 200, 3000, 0xffeedd, 1);
+        lampLight.z = DEPTH.UI + 100;
+        this.background.setLighting(false);
 
         this.monster = this.add.image(
             this.monsterPositions[0].x,
@@ -98,18 +115,7 @@ export class DormitoryScene extends Phaser.Scene {
             1
         )
             .setOrigin(0, 0)
-            .setDepth(20);
-
-        this.flashlightBeam = this.add.ellipse(
-            this.scale.width / 2,
-            this.scale.height / 2,
-            450,
-            250,
-            0xffffff,
-            0.12
-        )
-            .setDepth(21)
-            .setVisible(false);
+            .setDepth(DEPTH.UI+101);
 
         this.statusText = this.add.text(
             30,
@@ -122,7 +128,7 @@ export class DormitoryScene extends Phaser.Scene {
             }
         )
             .setVisible(false)
-            .setDepth(30);
+            .setDepth(DEPTH.UI+102);
 
 
         this.flashlightText = this.add.text(
@@ -135,7 +141,7 @@ export class DormitoryScene extends Phaser.Scene {
                 fontFamily: 'Arial',
             }
         )
-            .setDepth(30);
+            .setDepth(DEPTH.UI+102);
 
         this.spaceKey = this.input.keyboard!.addKey(
             Phaser.Input.Keyboard.KeyCodes.SPACE
@@ -151,7 +157,7 @@ export class DormitoryScene extends Phaser.Scene {
                 color: "#777777"
             }
         )
-        .setDepth(DEPTH.UI+10)
+        .setDepth(DEPTH.UI+102)
         .setVisible(false);
 
         this.continueText.setOrigin(0.5);
@@ -174,6 +180,8 @@ export class DormitoryScene extends Phaser.Scene {
         });
 
         this.continueText.on("pointerdown", () => {
+            this.sound.stopAll();
+            this.scene.stop();
             this.scene.start("MainMenu");
         });
 
@@ -252,15 +260,15 @@ export class DormitoryScene extends Phaser.Scene {
             this.win();
             return;
         }
-
+        this.flashlightAudio.play();
         this.flashlightActive = true;
         this.flashlightCooldown = true;
 
         this.flashlightTimer = 0;
         this.cooldownTimer = 0;
 
-        this.darkness.setAlpha(0.15);
-        this.flashlightBeam.setVisible(true);
+        this.darkness.setAlpha(0.25);
+        this.background.setLighting(true);
 
         this.updateHUD();
     }
@@ -273,7 +281,7 @@ export class DormitoryScene extends Phaser.Scene {
                 this.flashlightActive = false;
 
                 this.darkness.setAlpha(1);
-                this.flashlightBeam.setVisible(false);
+                this.flashlightAudio.play();
             }
         }
 
@@ -325,10 +333,10 @@ export class DormitoryScene extends Phaser.Scene {
 
     private win(): void {
         this.state = 'won';
+        this.sound.add('door_close').play({loop: false});
 
         this.flashlightActive = true;
         this.darkness.setAlpha(0.15);
-        this.flashlightBeam.setVisible(true);
 
         this.statusText.setText('ГОША ПОЙМАН!');
         this.flashlightText.setText('ПОБЕДА');
@@ -352,7 +360,8 @@ export class DormitoryScene extends Phaser.Scene {
         this.flashlightText.setText('ПОРАЖЕНИЕ');
         this.darkness.setVisible(false);
 
-        this.monster.setVisible(true);
+        this.monster.setVisible(false);
+        this.jumpscare.play('gosha', 'gosha_scream');
 
         this.eventsBus?.emit("monster:special-finish", {
             monsterId: this.request.monsterId,
