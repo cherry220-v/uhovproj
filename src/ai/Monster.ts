@@ -90,6 +90,7 @@ export class Monster {
 
     public update(delta: number): void {
         if (!this.isActive) return;
+        console.log(`${this.name} room: ${this.currentRoom}`);
 
         for (const behavior of this.behaviors) {
             behavior.update(this, delta);

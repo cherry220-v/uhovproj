@@ -54,7 +54,7 @@ const config: Phaser.Types.Core.GameConfig = {
             }
         ]
     },
-    // scene: [RPSScene, NightScene, MainMenu, DeskScene, DoorScene, ShopScene, QTEScene, DormitoryScene, DeathScene]
+    // scene: [DormitoryScene, RPSScene, NightScene, MainMenu, DeskScene, DoorScene, ShopScene, QTEScene, DeathScene]
     scene: [MainMenu, DormitoryScene, NightScene, DeskScene, DoorScene, ShopScene, QTEScene, RPSScene, DeathScene]
 };
 

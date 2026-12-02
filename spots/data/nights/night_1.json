@@ -1,0 +1,98 @@
+{
+    "id": "night_1",
+    "duration": 1,
+
+    "floors": {
+        "1": false,
+        "2": false,
+        "3": false,
+        "4": true
+    },
+
+    "hours": {
+        "0": {
+            "activeMonsters": ["korban_v13"],
+            "monsters": {
+                "korban_v1": {
+                    "intelligence": 2,
+                    "behaviors": {
+                        "default_moving": {
+                            "agression": 1,
+                            "spProgression": 0
+                        }
+                    }
+                }
+            }
+        },
+        "1": {
+            "activeMonsters": ["korban_v13"],
+            "monsters": {
+                "korban_v1": {
+                    "intelligence": 3,
+                    "behaviors": {
+                        "default_moving": {
+                            "agression": 2,
+                            "spProgression": 2
+                        }
+                    }
+                }
+            }
+        },
+        "2": {
+            "activeMonsters": ["korban_v13"],
+            "monsters": {
+                "korban_v1": {
+                    "intelligence": 4,
+                    "behaviors": {
+                        "default_moving": {
+                            "agression": 3,
+                            "spProgression": 4
+                        }
+                    }
+                }
+            }
+        },
+        "3": {
+            "activeMonsters": ["korban_v13"],
+            "monsters": {
+                "korban_v1": {
+                    "intelligence": 5,
+                    "behaviors": {
+                        "default_moving": {
+                            "agression": 4,
+                            "spProgression": 5
+                        }
+                    }
+                }
+            }
+        },
+        "4": {
+            "activeMonsters": ["korban_v13"],
+            "monsters": {
+                "korban_v1": {
+                    "intelligence": 6,
+                    "behaviors": {
+                        "default_moving": {
+                            "agression": 5,
+                            "spProgression": 7
+                        }
+                    }
+                }
+            }
+        },
+        "5": {
+            "activeMonsters": ["korban_v13"],
+            "monsters": {
+                "korban_v1": {
+                    "intelligence": 7,
+                    "behaviors": {
+                        "default_moving": {
+                            "agression": 6,
+                            "spProgression": 9
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -5,7 +5,7 @@
         "2f.208": 2
     },
     "cameras": {
-        "2f.216.1": {"active": true}
+        "2f.216.1": {"active": false}
     },
     "spots": [
         { "id": "door" },

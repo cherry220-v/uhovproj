@@ -1,0 +1,122 @@
+{
+    "id": 7,
+    "duration": 6,
+
+    "floors": {
+        "1": true,
+        "2": true,
+        "3": true,
+        "4": true
+    },
+
+    "hours": {
+        "1": {
+            "activeMonsters": [
+                {
+                    "id": "korban_v1",
+                    "intelligence": 6
+                },
+                {
+                    "id": "korban_v2",
+                    "intelligence": 6
+                },
+                {
+                    "id": "korban_v11",
+                    "intelligence": 6
+                },
+                {
+                    "id": "korban_v12",
+                    "intelligence": 6
+                },
+                {
+                    "id": "korban_v13",
+                    "intelligence": 6
+                },
+                {
+                    "id": "kalambet",
+                    "intelligence": 6
+                },
+                {
+                    "id": "zinko_v1",
+                    "intelligence": 6
+                },
+                {
+                    "id": "mimic",
+                    "intelligence": 6
+                },
+                {
+                    "id": "blob",
+                    "intelligence": 6
+                },
+                {
+                    "id": "manakova",
+                    "intelligence": 6
+                },
+                {
+                    "id": "burda",
+                    "intelligence": 6
+                },
+                {
+                    "id": "uhov",
+                    "intelligence": 6
+                }
+            ]
+        },
+        "2": {},
+        "3": {
+            "activeMonsters": [
+                {
+                    "id": "korban_v1",
+                    "intelligence": 8
+                },
+                {
+                    "id": "korban_v2",
+                    "intelligence": 8
+                },
+                {
+                    "id": "korban_v11",
+                    "intelligence": 8
+                },
+                {
+                    "id": "korban_v12",
+                    "intelligence": 8
+                },
+                {
+                    "id": "korban_v13",
+                    "intelligence": 8
+                },
+                {
+                    "id": "kalambet",
+                    "intelligence": 8
+                },
+                {
+                    "id": "zinko_v1",
+                    "intelligence": 8
+                },
+                {
+                    "id": "mimic",
+                    "intelligence": 8
+                },
+                {
+                    "id": "blob",
+                    "intelligence": 8
+                },
+                {
+                    "id": "manakova",
+                    "intelligence": 8
+                },
+                {
+                    "id": "burda",
+                    "intelligence": 8
+                },
+                {
+                    "id": "uhov",
+                    "intelligence": 8
+                }
+            ]
+        },
+        "4": {},
+        "5": {},
+        "6": {}
+    }
+}

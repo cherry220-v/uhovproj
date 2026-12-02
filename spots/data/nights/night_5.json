@@ -1,0 +1,186 @@
+{
+    "id": "night_5",
+    "duration": 6,
+
+    "floors": {
+        "1": true,
+        "2": true,
+        "3": true,
+        "4": true
+    },
+
+    "hours": {
+        "1": {
+            "activeMonsters": ["korban_v12", "manakova"],
+            "monsters": {
+                "korban_v12": {
+                    "intelligence": 4,
+                    "behaviors": {
+                        "default_moving": {
+                            "agression": 4,
+                            "spProgression": 5
+                        }
+                    }
+                },
+                "manakova": {
+                    "intelligence": 2,
+                    "behaviors": {
+                        "manakova_behavior": {
+                            "agression": 2
+                        }
+                    }
+                }
+            }
+        },
+        "2": {
+            "activeMonsters": ["korban_v12", "manakova", "burda"],
+            "monsters": {
+                "korban_v12": {
+                    "intelligence": 5,
+                    "behaviors": {
+                        "default_moving": {
+                            "agression": 5,
+                            "spProgression": 7
+                        }
+                    }
+                },
+                "manakova": {
+                    "intelligence": 3,
+                    "behaviors": {
+                        "manakova_behavior": {
+                            "agression": 3
+                        }
+                    }
+                },
+                "burda": {
+                    "intelligence": 2,
+                    "behaviors": {
+                        "burda_behavior": {
+                            "agression": 2
+                        }
+                    }
+                }
+            }
+        },
+        "3": {
+            "activeMonsters": ["korban_v12", "manakova", "burda"],
+            "monsters": {
+                "korban_v12": {
+                    "intelligence": 6,
+                    "behaviors": {
+                        "default_moving": {
+                            "agression": 6,
+                            "spProgression": 9
+                        }
+                    }
+                },
+                "manakova": {
+                    "intelligence": 4,
+                    "behaviors": {
+                        "manakova_behavior": {
+                            "agression": 4
+                        }
+                    }
+                },
+                "burda": {
+                    "intelligence": 3,
+                    "behaviors": {
+                        "burda_behavior": {
+                            "agression": 3
+                        }
+                    }
+                }
+            }
+        },
+        "4": {
+            "activeMonsters": ["korban_v12", "manakova", "burda"],
+            "monsters": {
+                "korban_v12": {
+                    "intelligence": 7,
+                    "behaviors": {
+                        "default_moving": {
+                            "agression": 7,
+                            "spProgression": 11
+                        }
+                    }
+                },
+                "manakova": {
+                    "intelligence": 5,
+                    "behaviors": {
+                        "manakova_behavior": {
+                            "agression": 5
+                        }
+                    }
+                },
+                "burda": {
+                    "intelligence": 4,
+                    "behaviors": {
+                        "burda_behavior": {
+                            "agression": 5
+                        }
+                    }
+                }
+            }
+        },
+        "5": {
+            "activeMonsters": ["korban_v12", "manakova", "burda"],
+            "monsters": {
+                "korban_v12": {
+                    "intelligence": 8,
+                    "behaviors": {
+                        "default_moving": {
+                            "agression": 8,
+                            "spProgression": 13
+                        }
+                    }
+                },
+                "manakova": {
+                    "intelligence": 6,
+                    "behaviors": {
+                        "manakova_behavior": {
+                            "agression": 6
+                        }
+                    }
+                },
+                "burda": {
+                    "intelligence": 5,
+                    "behaviors": {
+                        "burda_behavior": {
+                            "agression": 6
+                        }
+                    }
+                }
+            }
+        },
+        "6": {
+            "activeMonsters": ["korban_v12", "manakova", "burda"],
+            "monsters": {
+                "korban_v12": {
+                    "intelligence": 9,
+                    "behaviors": {
+                        "default_moving": {
+                            "agression": 9,
+                            "spProgression": 15
+                        }
+                    }
+                },
+                "manakova": {
+                    "intelligence": 7,
+                    "behaviors": {
+                        "manakova_behavior": {
+                            "agression": 7
+                        }
+                    }
+                },
+                "burda": {
+                    "intelligence": 6,
+                    "behaviors": {
+                        "burda_behavior": {
+                            "agression": 8
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

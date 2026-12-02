@@ -45,6 +45,9 @@ export interface GameEvents {
         floor: number;
         additionalPicture?: string;
     };
+    "monster:attack-finished": {
+        monster: Monster;
+    };
     "monster:tick": MonsterTickEvent;
     "monster:move": MonsterMovedEvent;
     "monster:attack": {monster: Monster, deathText: string};

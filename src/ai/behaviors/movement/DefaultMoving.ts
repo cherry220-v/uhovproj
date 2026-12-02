@@ -112,7 +112,6 @@ export class DefaultMovingBehavior extends IBehavior {
 
     private processTick(monster: Monster): void {
         this.elapsedGameTicks++;
-
         this.processGameHours();
 
         if (
@@ -129,13 +128,12 @@ export class DefaultMovingBehavior extends IBehavior {
             this.resetAfterSpecial();
         }
 
-        if (this.mode === "returning") {
-            this.processReturning(monster);
-            return;
+        if (monster.state === "returning") {
+            this.mode = "returning";
         }
 
-        if (monster.currentRoom === this.config.default_target) {
-            this.processAttack(monster);
+        if (this.mode === "returning") {
+            this.processReturning(monster);
             return;
         }
 
@@ -143,6 +141,7 @@ export class DefaultMovingBehavior extends IBehavior {
             this.processMovement(monster);
             return;
         }
+
         if (this.restTicks > 0) {
             this.restTicks--;
             return;
@@ -183,11 +182,6 @@ export class DefaultMovingBehavior extends IBehavior {
         const room = this.graph.getRoom(monster.currentRoom);
 
         if (!room) return;
-
-        if (monster.currentRoom === monster.targetRoom) {
-            this.processAttack(monster);
-            return;
-        }
 
         const destination = this.selectDestination(room);
 
@@ -395,27 +389,14 @@ export class DefaultMovingBehavior extends IBehavior {
 
         monster.currentRoom = this.selectedWay;
         monster.spot = this.pickSpot(monster.currentRoom);
+        console.log(`${monster.name} room: ${this.selectedWay}`);
 
         this.selectedWay = null;
         this.remainingTicks = 0;
         this.mode = "idle";
 
-        if (monster.currentRoom === monster.targetRoom) {
-            this.processAttack(monster);
-            return;
-        }
-
         this.restTicks = this.randomRest();
         monster.state = "idle";
-    }
-
-    private processAttack(monster: Monster): void {
-        if (monster.currentRoom !== monster.targetRoom) {
-            return;
-        }
-
-        monster.state = "attacking";
-        this.blocked = true;
     }
 
     public failAttack(monster: Monster): void {

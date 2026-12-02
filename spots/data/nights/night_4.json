@@ -1,0 +1,182 @@
+{
+    "id": "night_4",
+    "duration": 6,
+
+    "floors": {
+        "1": true,
+        "2": true,
+        "3": true,
+        "4": true
+    },
+
+    "hours": {
+        "1": {
+            "activeMonsters": ["korban_v2", "blob"],
+            "monsters": {
+                "korban_v2": {
+                    "intelligence": 4,
+                    "behaviors": {
+                        "default_moving": {
+                            "agression": 4,
+                            "spProgression": 5
+                        }
+                    }
+                }
+            }
+        },
+        "2": {
+            "activeMonsters": ["korban_v2", "mimic", "blob"],
+            "monsters": {
+                "korban_v2": {
+                    "intelligence": 5,
+                    "behaviors": {
+                        "default_moving": {
+                            "agression": 5,
+                            "spProgression": 7
+                        }
+                    }
+                },
+                "mimic": {
+                    "intelligence": 2,
+                    "behaviors": {
+                        "mimic_behavior": {
+                            "agression": 2
+                        }
+                    }
+                }
+            }
+        },
+        "3": {
+            "activeMonsters": ["korban_v2", "mimic", "blob"],
+            "monsters": {
+                "korban_v2": {
+                    "intelligence": 6,
+                    "behaviors": {
+                        "default_moving": {
+                            "agression": 6,
+                            "spProgression": 9
+                        }
+                    }
+                },
+                "mimic": {
+                    "intelligence": 3,
+                    "behaviors": {
+                        "mimic_behavior": {
+                            "agression": 3
+                        }
+                    }
+                },
+                "blob": {
+                    "intelligence": 3,
+                    "behaviors": {
+                        "floor_moving": {
+                            "floor": 4
+                        },
+                        "special_floor_attack": {
+                            "agression": 3
+                        }
+                    }
+                }
+            }
+        },
+        "4": {
+            "activeMonsters": ["korban_v2", "mimic", "blob"],
+            "monsters": {
+                "korban_v2": {
+                    "intelligence": 7,
+                    "behaviors": {
+                        "default_moving": {
+                            "agression": 7,
+                            "spProgression": 11
+                        }
+                    }
+                },
+                "mimic": {
+                    "intelligence": 4,
+                    "behaviors": {
+                        "mimic_behavior": {
+                            "agression": 4
+                        }
+                    }
+                },
+                "blob": {
+                    "intelligence": 4,
+                    "behaviors": {
+                        "floor_moving": {
+                            "floor": 4
+                        },
+                        "special_floor_attack": {
+                            "agression": 5
+                        }
+                    }
+                }
+            }
+        },
+        "5": {
+            "activeMonsters": ["korban_v2", "mimic", "blob"],
+            "monsters": {
+                "korban_v2": {
+                    "intelligence": 8,
+                    "behaviors": {
+                        "default_moving": {
+                            "agression": 8,
+                            "spProgression": 13
+                        }
+                    }
+                },
+                "mimic": {
+                    "intelligence": 5,
+                    "behaviors": {
+                        "mimic_behavior": {
+                            "agression": 5
+                        }
+                    }
+                },
+                "blob": {
+                    "intelligence": 5,
+                    "behaviors": {
+                        "floor_moving": {
+                            "floor": 4
+                        },
+                        "special_floor_attack": {
+                            "agression": 6
+                        }
+                    }
+                }
+            }
+        },
+        "6": {
+            "activeMonsters": ["korban_v2", "mimic", "blob"],
+            "monsters": {
+                "korban_v2": {
+                    "intelligence": 9,
+                    "behaviors": {
+                        "default_moving": {
+                            "agression": 9,
+                            "spProgression": 15
+                        }
+                    }
+                },
+                "mimic": {
+                    "intelligence": 6,
+                    "behaviors": {
+                        "mimic_behavior": {
+                            "agression": 6
+                        }
+                    }
+                },
+                "blob": {
+                    "intelligence": 6,
+                    "behaviors": {
+                        "floor_moving": {
+                            "floor": 4
+                        },
+                        "special_floor_attack": {
+                            "agression": 8
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

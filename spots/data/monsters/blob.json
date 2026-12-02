@@ -1,0 +1,33 @@
+{
+    "id": "blob",
+    "name": "Туша",
+
+    "startRoom": "1f.1s",
+
+    "behaviors": [
+        {
+            "type": "floor_moving",
+            "config": {
+                "floor": 4
+            }
+        },
+        {
+            "type": "special_floor_attack",
+            "config": {
+                "floor": 4,
+                "duration": 3,
+                "instantDeath": false
+            }
+        }
+    ],
+    "deathTexts": [
+        "Я НЕ МОГУ ДЫШАТЬ...",
+        "ГНИЛЬЮ ВОНЯЕТ НА ВЕСЬ РКСИ!",
+        "ОГРОМНАЯ МРАЗЬ ЖИВЕТ В ПОДВАЛЕ!"
+    ],
+    "sounds": {
+        "move": ["skrip_pola", "topot", "cheto_drugoye"],
+        "attack": ["svistok"],
+        "watching": ["tihiy_svistok"]
+    }
+}

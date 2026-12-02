@@ -13,6 +13,9 @@
                 "spProgression": 10,
                 "chances": {"s": 50, "sp": 30, "e": 20}
             }
+        },
+        {
+            "type": "default_attack"
         }
     ],
     "deathTexts": [

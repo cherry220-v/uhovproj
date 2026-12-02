@@ -1,0 +1,152 @@
+{
+    "id": "night_2",
+    "duration": 6,
+
+    "floors": {
+        "1": true,
+        "2": true,
+        "3": false,
+        "4": false
+    },
+
+    "hours": {
+        "1": {
+            "activeMonsters": ["korban_v1", "kalambet"],
+            "monsters": {
+                "korban_v1": {
+                    "intelligence": 3,
+                    "behaviors": {
+                        "default_moving": {
+                            "agression": 3,
+                            "spProgression": 4
+                        }
+                    }
+                },
+                "kalambet": {
+                    "intelligence": 2,
+                    "behaviors": {
+                        "default_moving": {
+                            "agression": 1,
+                            "spProgression": 0
+                        }
+                    }
+                }
+            }
+        },
+        "2": {
+            "activeMonsters": ["korban_v1", "kalambet"],
+            "monsters": {
+                "korban_v1": {
+                    "intelligence": 4,
+                    "behaviors": {
+                        "default_moving": {
+                            "agression": 4,
+                            "spProgression": 5
+                        }
+                    }
+                },
+                "kalambet": {
+                    "intelligence": 3,
+                    "behaviors": {
+                        "default_moving": {
+                            "agression": 2,
+                            "spProgression": 3
+                        }
+                    }
+                }
+            }
+        },
+        "3": {
+            "activeMonsters": ["korban_v1", "kalambet"],
+            "monsters": {
+                "korban_v1": {
+                    "intelligence": 5,
+                    "behaviors": {
+                        "default_moving": {
+                            "agression": 5,
+                            "spProgression": 6
+                        }
+                    }
+                },
+                "kalambet": {
+                    "intelligence": 4,
+                    "behaviors": {
+                        "default_moving": {
+                            "agression": 3,
+                            "spProgression": 5
+                        }
+                    }
+                }
+            }
+        },
+        "4": {
+            "activeMonsters": ["korban_v1", "kalambet"],
+            "monsters": {
+                "korban_v1": {
+                    "intelligence": 6,
+                    "behaviors": {
+                        "default_moving": {
+                            "agression": 6,
+                            "spProgression": 8
+                        }
+                    }
+                },
+                "kalambet": {
+                    "intelligence": 5,
+                    "behaviors": {
+                        "default_moving": {
+                            "agression": 4,
+                            "spProgression": 6
+                        }
+                    }
+                }
+            }
+        },
+        "5": {
+            "activeMonsters": ["korban_v1", "kalambet"],
+            "monsters": {
+                "korban_v1": {
+                    "intelligence": 7,
+                    "behaviors": {
+                        "default_moving": {
+                            "agression": 7,
+                            "spProgression": 10
+                        }
+                    }
+                },
+                "kalambet": {
+                    "intelligence": 6,
+                    "behaviors": {
+                        "default_moving": {
+                            "agression": 5,
+                            "spProgression": 8
+                        }
+                    }
+                }
+            }
+        },
+        "6": {
+            "activeMonsters": ["korban_v1", "kalambet"],
+            "monsters": {
+                "korban_v1": {
+                    "intelligence": 8,
+                    "behaviors": {
+                        "default_moving": {
+                            "agression": 8,
+                            "spProgression": 12
+                        }
+                    }
+                },
+                "kalambet": {
+                    "intelligence": 7,
+                    "behaviors": {
+                        "default_moving": {
+                            "agression": 6,
+                            "spProgression": 10
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

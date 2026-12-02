@@ -7,8 +7,7 @@
         "1f.s": 3
     },
     "cameras": {
-        "1f.c.1": {"active": true},
-        "1f.c.2": {"active": true}
+        "1f.c.1": {"active": true}
     },
     "spots": [
         { "id": "door" },

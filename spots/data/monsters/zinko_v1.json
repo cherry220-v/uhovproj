@@ -1,0 +1,27 @@
+{
+    "id": "zinko_v1",
+    "name": "Зинько Егор Сергеевич",
+
+    "startRoom": "2f.217",
+
+    "behaviors": [
+        {
+            "type": "default_moving",
+            "config": {
+                "default_target": "4f.420",
+                "agression": 2,
+                "spProgression": 10,
+                "chances": {"s": 50, "sp": 30, "e": 20}
+            }
+        }
+    ],
+    "deathTexts": [
+        "Удаляй игру лох",
+        "Дем не сдашь"
+    ],
+    "sounds": {
+        "move": ["skrip_pola", "topot", "cheto_drugoye"],
+        "attack": ["scream_1"],
+        "watching": ["laugh_1"]
+    }
+}
