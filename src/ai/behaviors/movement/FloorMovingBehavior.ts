@@ -2,6 +2,7 @@ import type { IBehavior, BehaviorMeta } from "../IBehavior";
 import type { Monster } from "../../Monster";
 import type { RoomGraph } from "../../../engine/RoomConfig";
 import type { IEventEmitter } from "../../../engine/events";
+import { randomChoice } from "../../../engine/utils";
 
 interface FloorMovingConfig {
     floor: number;
@@ -35,7 +36,7 @@ export class FloorMovingBehavior implements IBehavior {
         }
     }
 
-    public update(monster: Monster, delta: number): void {}
+    public update(monster: Monster): void {}
 
     public updateHour(): void {
         const monster = this.monster;
@@ -48,9 +49,16 @@ export class FloorMovingBehavior implements IBehavior {
 
         const currentFloor = Number(monster.currentRoom.match(/^(\d+)f\./i)?.[1]);
 
-        if (!currentFloor || currentFloor >= this.maxFloor) return;
-
+        if (!currentFloor || currentFloor >= this.maxFloor) {
+            this.eventsBus.emit("monster:laugh", {sound: randomChoice(monster.sounds!.laugh ?? []) ?? "laugh1"});
+            return;
+        }
         monster.currentRoom = `${currentFloor + 1}${monster.currentRoom.slice(1)}`;
+        this.eventsBus.emit("monster:move-floor", {monster: monster, floor: currentFloor + 1});
+        if (Math.random() > 0.6)
+            this.eventsBus.emit("monster:laugh", {sound: randomChoice(monster.sounds!.laugh ?? []) ?? "laugh1"});
+        console.log("Hour updated", "monster room: "+monster.currentRoom);
+
         monster.state = "moving";
     }
 

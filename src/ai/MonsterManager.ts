@@ -15,8 +15,17 @@ export class MonsterManager {
     constructor(options: MonsterManagerOptions) {
         this.events = options.events;
 
+        this.events.on("night:tick", (payload: {time: string}) => this.update(payload.time))
+
         this.events.on("player:item-used", this.onItemUsed);
+        this.events.on("monster:attack-blocked", this.onAttackBlocked);
     }
+
+    private onAttackBlocked = (data: { monsterId: string }) => {
+        const monster = this.monsters.get(data.monsterId);
+        if (!monster) return;
+        monster.cancelAttack();
+    };
 
     private onItemUsed = (payload: { itemid: string; player: Player }): void => {
         switch (payload.itemid) {
@@ -88,10 +97,10 @@ export class MonsterManager {
         return this.disabledMonsters.has(monster.id);
     }
 
-    public update(delta: number): void {
+    public update(time?: string): void {
         for (const monster of this.monsters.values()) {
             if (this.isDisabled(monster)) continue;
-            monster.update(delta);
+            monster.update();
             switch (monster.state) {
             case "idle":
             case "moving":

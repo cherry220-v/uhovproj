@@ -26,7 +26,8 @@ export interface MonitorControllerOptions {
     height?: number;
 }
 
-const MONSTER_HEIGHT_RATIO = 0.26;
+const MONSTER_WIDTH_RATIO = 0.1;
+const MONSTER_HEIGHT_RATIO = 0.68;
 
 export class MonitorController extends Phaser.GameObjects.Container {
     private glitchManager!: GlitchManager;
@@ -450,9 +451,14 @@ export class MonitorController extends Phaser.GameObjects.Container {
                     MONSTER_HEIGHT_RATIO *
                     transform.cover
                 );
+                const sizeW = Math.round(
+                    transform.sourceWidth *
+                    MONSTER_WIDTH_RATIO *
+                    transform.cover
+                );
 
                 sprite
-                    .setDisplaySize(size, size)
+                    .setDisplaySize(sizeW, size)
                     .setPosition(
                         transform.offsetX + spot.x * transform.cover,
                         transform.offsetY + spot.y * transform.cover

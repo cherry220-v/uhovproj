@@ -35,9 +35,9 @@ def normalize(path: Path) -> tuple[int, int]:
 
 
 def main() -> None:
-    roots = [Path(a) for a in sys.argv[1:]] or [Path('public/assets/rooms')]
+    roots = [Path(a) for a in sys.argv[1:]] or [Path('public/assets/rooms/4')]
     for root in roots:
-        for photo in sorted(root.rglob('*.jpg')):
+        for photo in sorted(root.rglob('*.png')):
             width, height = normalize(photo)
             print(f'{photo}: {width}x{height}')
 

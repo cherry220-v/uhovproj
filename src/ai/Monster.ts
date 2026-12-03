@@ -5,6 +5,7 @@ export type MonsterState =
     | "moving"
     | "watching"
     | "special"
+    | "try-attacking"
     | "attacking"
     | "returning";
 
@@ -27,13 +28,15 @@ export class Monster {
     public deathTexts: string[] | null;
 
     public sounds: {
-        move: string[];
-        attack: string[];
-        watching: string[];
+        move?: string[];
+        attack?: string[];
+        watching?: string[];
+        laugh?: string[];
     } | null;
 
     private behaviors: IBehavior[] = [];
 
+    public pendingAttack: boolean = false;
     public isActive: boolean = false;
     public isVisible: boolean = false;
 
@@ -43,9 +46,10 @@ export class Monster {
         startRoom: string,
         deathTexts: string[],
         sounds: {
-        move: string[];
-        attack: string[];
-        watching: string[];
+        move?: string[];
+        attack?: string[];
+        watching?: string[];
+        laugh?: string[];
     }
     ) {
         this.id = id;
@@ -54,6 +58,13 @@ export class Monster {
         this.currentRoom = startRoom;
         this.deathTexts = deathTexts;
         this.sounds = sounds;
+    }
+
+    public cancelAttack(): void {
+        this.state = "returning";
+        this.targetRoom = null;
+        this.quickTarget = null;
+        this.pendingAttack = false;
     }
 
     public addBehavior(behavior: IBehavior): void {
@@ -88,12 +99,11 @@ export class Monster {
         );
     }
 
-    public update(delta: number): void {
+    public update(): void {
         if (!this.isActive) return;
-        console.log(`${this.name} room: ${this.currentRoom}`);
 
         for (const behavior of this.behaviors) {
-            behavior.update(this, delta);
+            behavior.update(this);
         }
     }
 

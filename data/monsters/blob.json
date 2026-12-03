@@ -26,8 +26,9 @@
         "ОГРОМНАЯ МРАЗЬ ЖИВЕТ В ПОДВАЛЕ!"
     ],
     "sounds": {
-        "move": ["skrip_pola", "topot", "cheto_drugoye"],
-        "attack": ["svistok"],
-        "watching": ["tihiy_svistok"]
+        "move": ["boom1"],
+        "attack": ["blob_scream"],
+        "watching": ["footsteps2"],
+        "laugh": ["laugh4"]
     }
 }

@@ -43,7 +43,7 @@ export class NightManager {
         switch (payload.itemid) {
             case "pass_skip": {
                 if (this.currentHour >= 3) break;
-                this.nextHour();
+                this.nextHour(false);
                 break;
             }
 
@@ -51,11 +51,13 @@ export class NightManager {
                 if (this.currentHour >= 3) break;
                 this.minute = 0;
                 this.currentHour +=2;
-                this.nextHour();
+                this.nextHour(false);
                 break;
             }
         }
     }
+
+    public setConfig(config: NightConfig) {this.config = config;}
 
     public startNight(): void {
         if (this.running) return;
@@ -76,10 +78,10 @@ export class NightManager {
             loop: true,
             callback: () => this.tick(),
         });
-        this.nextHour();
+        this.nextHour(false);
     }
 
-    public nextHour(): void {
+    public nextHour(emit=true): void {
         if (!this.running) return;
 
         this.currentHour++;
@@ -97,7 +99,7 @@ export class NightManager {
         }
 
         this.applyHour(hourConfig);
-        this.events.emit("night:hour-next", {});
+        if(emit) this.events.emit("night:hour-next", {});
     }
 
     public tick(): void {

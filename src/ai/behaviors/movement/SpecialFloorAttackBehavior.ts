@@ -2,6 +2,7 @@ import type { IBehavior, BehaviorMeta } from "../IBehavior";
 import type { Monster } from "../../Monster";
 import { IEventEmitter } from "../../../engine/events";
 import { RoomGraph } from "../../../engine/RoomConfig";
+import { GameSystems } from "../../../engine/GameSystems";
 
 interface SpecialFloorAttackConfig {
     floor: number;
@@ -20,37 +21,32 @@ export class SpecialFloorAttackBehavior implements IBehavior {
     public readonly meta = SpecialFloorAttackBehavior.meta;
 
     private readonly graph: RoomGraph;
-    private readonly events: IEventEmitter;
+    private readonly eventsBus: IEventEmitter;
     
     private floor = 4;
-    private duration = 3000;
     private instantDeath = false;
     private additionalPicture?: string;
 
-    private timer = 0;
-    private started = false;
-    private finished = false;
+    private readonly attackTicks = 8;
+
+    private elapsedAttackTicks = 0;
+    private attackStarted = false;
 
     constructor(
         config: SpecialFloorAttackConfig,
         context: { graph: RoomGraph; events: IEventEmitter }
     ) {
         this.graph = context.graph;
-        this.events = context.events;
+        this.eventsBus = GameSystems.getInstance().eventsBus;
 
         this.floor = config.floor;
-        this.additionalPicture = config.additionalPicture;
         this.instantDeath = config.instantDeath;
-        this.duration = config.duration;
+        this.additionalPicture = config.additionalPicture;
     }
 
     public applyConfig(config: Record<string, unknown>): void {
         if (typeof config.floor === "number") {
             this.floor = config.floor;
-        }
-
-        if (typeof config.duration === "number") {
-            this.duration = config.duration * 1000;
         }
 
         if (typeof config.instantDeath === "boolean") {
@@ -63,36 +59,51 @@ export class SpecialFloorAttackBehavior implements IBehavior {
     }
 
     public onAttach(monster: Monster): void {
-        this.started = false;
-        this.finished = false;
-        this.timer = 0;
+        this.resetAttack();
     }
 
-    public onDetach(monster: Monster): void {}
+    public onDetach(monster: Monster): void {
+        this.resetAttack();
+    }
 
-    public update(monster: Monster, delta: number): void {
-        if (this.finished) return;
+    public update(monster: Monster): void {
+        if (!monster.isActive) return;
+
+        if (monster.state === "returning") {
+            this.resetAttack();
+            return;
+        }
 
         const currentFloor = this.getFloor(monster.currentRoom);
-
-        if (!this.started) {
-            if (currentFloor !== this.floor) return;
-
-            this.started = true;
-
-            if (this.instantDeath) {
-                monster.state = "attacking";
-                this.finished = true;
-                return;
-            }
+        if (currentFloor !== this.floor) {
+            this.resetAttack();
+            return;
         }
 
-        this.timer += delta;
+        if (monster.state === "attacking") return;
 
-        if (this.timer >= this.duration) {
+        if (!this.attackStarted) {
+            this.attackStarted = true;
+            this.elapsedAttackTicks = 0;
+            monster.pendingAttack = true;
+            monster.state = "try-attacking";
+            this.eventsBus.emit("monster:attack-try", {
+                monsterId: monster.id
+            });
+            console.log("TRYING TO ATTACK!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
+        }
+        console.log("update tick");
+        this.elapsedAttackTicks ++;
+        if (this.elapsedAttackTicks >= this.attackTicks || this.instantDeath) {
+            console.log("ATTACK!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
             monster.state = "attacking";
-            this.finished = true;
+            return;
         }
+    }
+
+    private resetAttack(): void {
+        this.attackStarted = false;
+        this.elapsedAttackTicks = 0;
     }
 
     private getFloor(roomId: string): number | undefined {

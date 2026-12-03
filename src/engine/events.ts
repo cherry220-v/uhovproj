@@ -45,12 +45,18 @@ export interface GameEvents {
         floor: number;
         additionalPicture?: string;
     };
+    "monster:attack-try": {monsterId: string};
     "monster:attack-finished": {
         monster: Monster;
     };
+    "monster:attack-blocked": {
+        monsterId: string;
+    };
     "monster:tick": MonsterTickEvent;
     "monster:move": MonsterMovedEvent;
+    "monster:laugh": {sound: string};
     "monster:attack": {monster: Monster, deathText: string};
+    "monster:move-floor": {monster: Monster, floor: number};
     "monitor:minigame-pending": SpecialMinigameRequest;
     "monitor:minigame-pending-end": SpecialMinigameRequest;
     "minigame:accept": SpecialMinigameRequest;

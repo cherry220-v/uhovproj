@@ -2,14 +2,9 @@ import Phaser from 'phaser';
 import { IEventEmitter } from '../engine/events';
 import { DEPTH } from '../rendering/depth';
 import { GlitchManager } from '../effects/GlitchManager';
+import { randomChoice } from '../engine/utils';
 
 type Choice = 0 | 1 | 2;
-
-function randomChoice<T>(items: T[]): T | undefined {
-  if (items.length === 0) return undefined;
-  const index = Math.floor(Math.random() * items.length);
-  return items[index];
-}
 
 export class RPSScene extends Phaser.Scene {
     private eventsBus!: IEventEmitter;

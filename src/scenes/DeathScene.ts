@@ -179,6 +179,8 @@ export class DeathScene extends Phaser.Scene {
         });
 
         this.continueText.on("pointerdown", () => {
+            this.scene.stop("GameLoopScene");
+            this.scene.stop("NightScene");
             this.scene.start("MainMenu");
         });
 
@@ -192,8 +194,6 @@ export class DeathScene extends Phaser.Scene {
         });
 
         this.createGlitch();
-
-        // this.createVignette();
 
         this.createShake();
     }
@@ -222,22 +222,6 @@ export class DeathScene extends Phaser.Scene {
 
                 this.createGlitch();
             }
-        });
-    }
-
-    private createVignette(): void {
-        const width = this.scale.width;
-        const height = this.scale.height;
-
-        const edges = [
-            this.add.rectangle(width / 2, 8, width, 16, 0x000000),
-            this.add.rectangle(width / 2, height - 8, width, 16, 0x000000),
-            this.add.rectangle(8, height / 2, 16, height, 0x000000),
-            this.add.rectangle(width - 8, height / 2, 16, height, 0x000000)
-        ];
-
-        edges.forEach(edge => {
-            edge.setAlpha(0.8);
         });
     }
 

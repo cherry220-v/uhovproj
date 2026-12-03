@@ -1,0 +1,62 @@
+import { MonsterManager } from "../ai/MonsterManager";
+import { IEventEmitter } from "../engine/events";
+import { GameSystems } from "../engine/GameSystems";
+import Phaser from "phaser";
+import { NightManager } from "../systems/NightManager";
+import { Player } from "../engine/Player";
+import { FloorManager } from "../engine/FloorManager";
+import { MinigameManager } from "../ai/behaviors/special/MinigameManager";
+import { MonsterFactory } from "../ai/MonsterFactory";
+import { buildRoomGraph } from "../engine/RoomRegistry";
+import { MonsterRegistry } from "../ai/MonsterRegistry";
+import { JumpscareManager } from "../engine/JumpscareManager";
+
+export class GameLoopScene extends Phaser.Scene {
+    private eventsBus!: IEventEmitter;
+    private systems!: GameSystems;
+
+    constructor() {
+        super({ key: "GameLoopScene" });
+    }
+
+    async create(): Promise<void> {
+        this.eventsBus = new Phaser.Events.EventEmitter();
+        this.systems = GameSystems.getInstance();
+        this.systems.eventsBus = this.eventsBus;
+
+        const monsterFactory = new MonsterFactory({
+            events: this.eventsBus,
+            graph: await buildRoomGraph()
+        });
+        this.systems.monsterManager = new MonsterManager({
+            events: this.eventsBus
+        });
+        for (const config of await MonsterRegistry.getAll()) {
+            this.systems.monsterManager.add(monsterFactory.create(config));
+        }
+        this.systems.floorManager = new FloorManager([
+            { id: 1, name: "Первый этаж" },
+            { id: 2, name: "Второй этаж" },
+            { id: 3, name: "Третий этаж" },
+            { id: 4, name: "Четвёртый этаж" }
+        ]
+        );
+        this.systems.minigameManager = new MinigameManager({
+            game: this.game,
+            events: this.eventsBus,
+            monsters: this.systems.monsterManager
+        });
+        this.systems.nightManager = new NightManager(
+            {id:"", duration:0, floors:{}, hours:{}},
+            {events: this.eventsBus, monsters: this.systems.monsterManager, scene: this, setFloorActive: (floor, active) => {
+                this.systems.floorManager.setFloorActive(floor, active);
+            }}
+        );
+        this.systems.player = new Player(this.eventsBus);
+        this.systems.resolveReady();
+    }
+
+    update(_time: number, delta: number): void {
+        this.systems.update(delta);
+    }
+}

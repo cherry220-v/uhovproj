@@ -36,7 +36,7 @@ const ROOM_SIZE = { width: 1600, height: 702 };
 type RoomLayers = "none" | "classroom-computer" | "classroom-desk" | "classroom-door";
 const RoomLayersCoords: Record<string, {fx: number, fy: number, zoom: number, activeLayers: string[]}> = {
     "none": { fx: 0.45, fy: 0.5, zoom: 1, activeLayers: [] },
-    "classroom-computer": { fx: 0.46, fy: 0.62, zoom: 1.8, activeLayers: ["classroom-computer", "burn", "monster"] },
+    "classroom-computer": { fx: 0.46, fy: 0.62, zoom: 1.8, activeLayers: ["classroom-computer", "burn", "monster", "chalk"] },
     "classroom-desk": { fx: 0.27, fy: 0.3, zoom: 1.3, activeLayers: ["classroom-desk"] },
     "classroom-door": { fx: 0.74, fy: 0.38, zoom: 1.4, activeLayers: ["classroom-door"] },
 
@@ -53,7 +53,6 @@ export class RoomView {
     private readonly monsterLayer: Phaser.GameObjects.Layer;
     private readonly fgLayer: Phaser.GameObjects.Layer;
     private readonly backgroundKey?: string;
-    private readonly backgroundSize?: RoomSize;
 
     private energyBar!: Phaser.GameObjects.Graphics;
     private energyText!: Phaser.GameObjects.Text;
@@ -90,7 +89,6 @@ export class RoomView {
         this.bus = options.bus;
         this.roomId = options.roomId;
         this.backgroundKey = options.backgroundKey;
-        this.backgroundSize = options.backgroundSize;
         this.player = options.player;
         const width = this.scene.scale.width;
         const height = this.scene.scale.height;

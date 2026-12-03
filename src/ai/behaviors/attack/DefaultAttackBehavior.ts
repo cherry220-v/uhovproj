@@ -1,62 +1,76 @@
-
-import type { IBehavior, BehaviorMeta } from "../IBehavior";
+import { IBehavior } from "../IBehavior";
+import type { BehaviorMeta } from "../IBehavior";
 import type { Monster } from "../../Monster";
-import type { RoomGraph } from "../../../engine/RoomConfig";
 import type { IEventEmitter } from "../../../engine/events";
+import { GameSystems } from "../../../engine/GameSystems";
 
-interface DefaultAttackConfig {}
-
-export class DefaultAttackBehavior implements IBehavior {
+export class DefaultAttackBehavior extends IBehavior {
     public static readonly meta: BehaviorMeta = {
         type: "default_attack",
         name: "Default Attack",
-        description: "Атака при достижении targetRoom"
+        description: "Атака при достижении цели"
     };
 
     public readonly meta = DefaultAttackBehavior.meta;
 
-    private readonly eventsBus: IEventEmitter;
+    private eventsBus: IEventEmitter;
 
-    constructor(
-        _config: DefaultAttackConfig,
-        context: { graph: RoomGraph; events: IEventEmitter }
-    ) {
-        this.eventsBus = context.events;
+    private readonly attackTicks = 8;
+
+    private elapsedAttackTicks = 0;
+    private attackStarted = false;
+
+    constructor(context: { events: IEventEmitter }) {
+        super();
+        this.eventsBus = GameSystems.getInstance().eventsBus;
     }
 
-    public onAttach(monster: Monster): void {
-        this.eventsBus.on(
-            "monster:attack-finished",
-            this.onAttackFinished
-        );
-    }
-
-    public onDetach(monster: Monster): void {
-        this.eventsBus.off(
-            "monster:attack-finished",
-            this.onAttackFinished
-        );
-    }
-
-    public update(monster: Monster, delta: number): void {
+    public update(monster: Monster): void {
         if (!monster.isActive) return;
 
-        if (
-            monster.currentRoom === monster.targetRoom &&
-            monster.state !== "attacking" &&
-            monster.state !== "returning"
-        ) {
+        if (monster.state === "returning") {
+            this.resetAttack();
+            return;
+        }
+
+        if (monster.currentRoom !== monster.targetRoom) {
+            this.resetAttack();
+            return;
+        }
+
+        if (monster.state === "attacking") return;
+        console.log("update tick");
+
+        if (!this.attackStarted) {
+            this.attackStarted = true;
+            this.elapsedAttackTicks = 0;
+            monster.pendingAttack = true;
+            monster.state = "try-attacking";
+            this.eventsBus.emit("monster:attack-try", {
+                monsterId: monster.id
+            });
+            console.log("TRYING TO ATTACK!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
+        }
+        this.elapsedAttackTicks ++;
+        if (this.elapsedAttackTicks >= this.attackTicks) {
+            console.log("ATTACK!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
             monster.state = "attacking";
+            return;
         }
     }
 
-    private onAttackFinished = (payload: { monster: Monster }): void => {
-        const monster = payload.monster;
+    private resetAttack(): void {
+        this.attackStarted = false;
+        this.elapsedAttackTicks = 0;
+    }
 
-        if (monster.state !== "attacking") return;
+    public onAttach(monster: Monster): void {
+        this.resetAttack();
+    }
 
-        monster.state = "returning";
-    };
+    public onDetach(monster: Monster): void {
+        this.resetAttack();
+    }
 
     public applyConfig(config: Record<string, unknown>): void {}
 }

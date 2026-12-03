@@ -11,6 +11,7 @@ import { DormitoryScene } from './scenes/DormitoryScene';
 import { RPSScene } from './scenes/RPSScene';
 import { DoorScene } from './scenes/DoorScene';
 import { DeskScene } from './scenes/DeskScene';
+import { GameLoopScene } from './scenes/GameLoopScene';
 
 const config: Phaser.Types.Core.GameConfig = {
     type: Phaser.AUTO,
@@ -55,7 +56,7 @@ const config: Phaser.Types.Core.GameConfig = {
         ]
     },
     // scene: [DormitoryScene, RPSScene, NightScene, MainMenu, DeskScene, DoorScene, ShopScene, QTEScene, DeathScene]
-    scene: [MainMenu, DormitoryScene, NightScene, DeskScene, DoorScene, ShopScene, QTEScene, RPSScene, DeathScene]
+    scene: [MainMenu, DormitoryScene, NightScene, DeskScene, DoorScene, ShopScene, QTEScene, RPSScene, GameLoopScene, DeathScene]
 };
 
 const game = new Phaser.Game(config);

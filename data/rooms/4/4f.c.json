@@ -7,10 +7,11 @@
         "4f.414": 1,
         "4f.420": 1
     },
+    "specialWays": {
+        "4f.420": 40
+    },
     "cameras": {
-        "4f.c.1": {
-            "active": true
-        },
+        "4f.c.1": {"active": true},
         "4f.c.2": {"active": true}
     },
     "spots": [

@@ -3,6 +3,7 @@ import type { BehaviorMeta } from "../IBehavior";
 import type { Monster } from "../../Monster";
 import type { RoomGraph, RoomConfig } from "../../../engine/RoomConfig";
 import { IEventEmitter } from "../../../engine/events";
+import { randomChoice } from "../../../engine/utils";
 
 export interface DefaultMovingConfig {
     default_target: string;
@@ -51,17 +52,6 @@ export class DefaultMovingBehavior extends IBehavior {
     /** Внутренний режим движения */
     private mode: MovingMode = "idle";
 
-    /** Время до следующего игрового тика */
-    private tickAccumulator: number = 0;
-
-    private readonly tickInterval: number = 1000;
-
-    /** Счётчик игровых часов */
-    private elapsedGameTicks: number = 0;
-
-    /** Сколько тиков составляет игровой час */
-    private readonly ticksPerGameHour: number = 60;
-
     /** Сколько игровых часов уже обработано */
     private processedHours: number = 0;
 
@@ -75,6 +65,8 @@ export class DefaultMovingBehavior extends IBehavior {
         super();
         this.graph = context.graph;
         this.events = context.events;
+
+        this.events.on("night:hour-next", () => this.processGameHours());
 
         this.dconfig = {
             ...config,
@@ -99,25 +91,18 @@ export class DefaultMovingBehavior extends IBehavior {
         this.remainingTicks = 0;
     }
 
-    public update(monster: Monster, delta: number): void {
+    public update(monster: Monster): void {
         if (!monster.isActive) return;
 
-        this.tickAccumulator += delta;
-
-        while (this.tickAccumulator >= this.tickInterval) {
-            this.tickAccumulator -= this.tickInterval;
-            this.processTick(monster);
-        }
+        this.processTick(monster);
     }
 
     private processTick(monster: Monster): void {
-        this.elapsedGameTicks++;
-        this.processGameHours();
-
         if (
             monster.state === "watching" ||
             monster.state === "special" ||
-            monster.state === "attacking"
+            monster.state === "attacking" ||
+            monster.state === "try-attacking"
         ) {
             this.blocked = true;
             return;
@@ -160,18 +145,12 @@ export class DefaultMovingBehavior extends IBehavior {
     }
 
     private processGameHours(): void {
-        const hours = Math.floor(
-            this.elapsedGameTicks / this.ticksPerGameHour
+        this.processedHours++;
+
+        this.chances.sp = Math.min(
+            100,
+            this.chances.sp + this.config.spProgression
         );
-
-        while (this.processedHours < hours) {
-            this.processedHours++;
-
-            this.chances.sp = Math.min(
-                100,
-                this.chances.sp + this.config.spProgression
-            );
-        }
     }
 
     public resetAfterSpecial(): void {
@@ -201,6 +180,8 @@ export class DefaultMovingBehavior extends IBehavior {
         }
 
         monster.quickTarget = path[1];
+        if (monster.quickTarget === monster.targetRoom)
+            this.events.emit("monster:laugh", {sound: randomChoice(monster.sounds!.laugh ?? []) ?? ""});
 
         this.beginMovement(monster, path[1]);
     }
@@ -386,11 +367,12 @@ export class DefaultMovingBehavior extends IBehavior {
             this.mode = "idle";
             return;
         }
-
+        const oldFloor = Number(monster.currentRoom.split("f.")[0]);
         monster.currentRoom = this.selectedWay;
         monster.spot = this.pickSpot(monster.currentRoom);
-        console.log(`${monster.name} room: ${this.selectedWay}`);
-
+        const newFloor = Number(monster.currentRoom.split("f.")[0]);
+        if (oldFloor !== newFloor)
+            this.events.emit("monster:move-floor", {monster: monster, floor: newFloor});
         this.selectedWay = null;
         this.remainingTicks = 0;
         this.mode = "idle";

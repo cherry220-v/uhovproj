@@ -20,8 +20,7 @@ export abstract class IBehavior {
     public applyConfig(_config: Record<string, unknown>): void {}
 
     public abstract update(
-        monster: Monster,
-        delta: number
+        monster: Monster
     ): void;
 }
 

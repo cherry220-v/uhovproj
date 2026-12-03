@@ -4,7 +4,7 @@ export interface CameraLayersConfig {
 }
 
 const rawConfigs = import.meta.glob<CameraLayersConfig>(
-    "../../data/layers/*.json",
+    "../../data/layers/**/*.json",
     {
         eager: true,
         import: "default",

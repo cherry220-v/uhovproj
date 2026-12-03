@@ -92,14 +92,18 @@ export function initializeRoomData(): Promise<void> {
             if (!floor) continue;
 
             map[floor] = {
-                cameras: config.cameras.map(normalizeCameraId),
+                cameras: config.cameras.flatMap(roomId => {
+                    const prefix = `${roomId}.`;
+
+                    return Object.keys(cameraDataMap)
+                        .filter(cameraId => cameraId.startsWith(prefix));
+                }),
             };
         }
 
         floorMap = map;
         initialized = true;
     })();
-
     return initialization;
 }
 
