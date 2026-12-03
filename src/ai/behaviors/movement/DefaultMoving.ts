@@ -5,10 +5,13 @@ import type { RoomGraph, RoomConfig } from "../../../engine/RoomConfig";
 import { IEventEmitter } from "../../../engine/events";
 import { randomChoice } from "../../../engine/utils";
 
+type LaughT = "floor" | "target";
+
 export interface DefaultMovingConfig {
     default_target: string;
     agression: number;
     spProgression: number;
+    laugh?: LaughT;
     chances: {
         s: number;
         sp: number;
@@ -79,6 +82,7 @@ export class DefaultMovingBehavior extends IBehavior {
         };
 
         this.chances = { ...config.chances };
+        this.config.laugh = this.config.laugh ?? "target";
     }
 
     public onAttach(monster: Monster): void {
@@ -180,12 +184,26 @@ export class DefaultMovingBehavior extends IBehavior {
         }
 
         monster.quickTarget = path[1];
-        if (monster.quickTarget === monster.targetRoom)
-            this.events.emit("monster:laugh", {sound: randomChoice(monster.sounds!.laugh ?? []) ?? ""});
+
+        const targetRoom = monster.targetRoom;
+
+        if (targetRoom) {
+            const shouldLaugh = this.config.laugh === "target"
+                ? monster.quickTarget === targetRoom
+                : this.getFloor(monster.quickTarget) === this.getFloor(targetRoom);
+            if (shouldLaugh) {
+                this.events.emit("monster:laugh", {
+                    sound: randomChoice(monster.sounds!.laugh ?? []) ?? ""
+                });
+            }
+        }
 
         this.beginMovement(monster, path[1]);
     }
-
+    private getFloor(roomId: string): number | null {
+        const match = roomId.match(/^(\d+)f\./i);
+        return match ? Number(match[1]) : null;
+    }
     private selectDestination(room: RoomConfig): string | null {
         const ways = Object.keys(room.ways ?? {});
         if (ways.length === 0) return null;

@@ -1,7 +1,8 @@
 {
     "id": "3f.2s",
     "ways": {
-        "4f.2s": 1
+        "4f.2s": 1,
+        "4f.1s": 1
     },
     "cameras": {
         "3f.2s.1": {"active": true}

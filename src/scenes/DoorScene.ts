@@ -146,6 +146,9 @@ private positionMonster(): void {
 
             this.isAttackActive = false;
             this.attackedMonsterId = undefined;
+            this.monsterImage
+                .setVisible(false)
+                .setTexture("monster-placeholder");
         }
 
         this.time.delayedCall(2000, () => {
@@ -178,5 +181,6 @@ private positionMonster(): void {
 
         this.scene.stop();
         this.scene.resume("NightScene");
+        this.eventsBus.emit("player:move", {sceneId: "NightScene"});
     }
 }

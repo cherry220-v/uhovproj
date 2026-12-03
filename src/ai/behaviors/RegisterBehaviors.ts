@@ -6,6 +6,7 @@ import { SpecialMimicBehavior } from "./movement/MimicBehavior";
 import { FloorMovingBehavior } from "./movement/FloorMovingBehavior";
 import { SpecialFloorAttackBehavior } from "./movement/SpecialFloorAttackBehavior";
 import { DefaultAttackBehavior } from "./attack/DefaultAttackBehavior";
+import { DoorAttackBehavior } from "./attack/DoorAttackBehavior";
 
 BehaviorRegistry.register(
     DefaultMovingBehavior.meta,
@@ -35,4 +36,9 @@ BehaviorRegistry.register(
 BehaviorRegistry.register(
     DefaultAttackBehavior.meta,
     DefaultAttackBehavior
+);
+
+BehaviorRegistry.register(
+    DoorAttackBehavior.meta,
+    DoorAttackBehavior
 );

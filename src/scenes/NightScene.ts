@@ -270,7 +270,7 @@ export class NightScene extends Phaser.Scene {
 
         this.bus.on(
             "monster:laugh",
-            (payload: {sound: string}) => {this.sound.add(payload.sound).play();},
+            (payload: {sound: string}) => {console.log(payload.sound);this.sound.add(payload.sound).play();},
             this
         );
 
@@ -511,6 +511,7 @@ export class NightScene extends Phaser.Scene {
     }
 
     private doorClicked(): void {
+        this.bus.emit("player:move", {sceneId: "DoorScene"});
         this.scene.pause();
         this.scene.launch("DoorScene", { eventBus: this.bus });
     }
@@ -590,7 +591,8 @@ export class NightScene extends Phaser.Scene {
 
     private runMinigame(request: SpecialMinigameRequest): void {
         this.roomView.disableHotkeys();
-        this.scene.pause("NightScene");
+        this.scene.pause();
+        this.bus.emit("player:move", {sceneId: request.sceneId});
         this.scene.launch(request.sceneId, { ...request, eventBus: this.bus });
     }
 }

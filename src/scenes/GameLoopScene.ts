@@ -9,7 +9,6 @@ import { MinigameManager } from "../ai/behaviors/special/MinigameManager";
 import { MonsterFactory } from "../ai/MonsterFactory";
 import { buildRoomGraph } from "../engine/RoomRegistry";
 import { MonsterRegistry } from "../ai/MonsterRegistry";
-import { JumpscareManager } from "../engine/JumpscareManager";
 
 export class GameLoopScene extends Phaser.Scene {
     private eventsBus!: IEventEmitter;

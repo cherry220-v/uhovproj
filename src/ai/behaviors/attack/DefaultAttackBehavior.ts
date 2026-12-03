@@ -39,7 +39,6 @@ export class DefaultAttackBehavior extends IBehavior {
         }
 
         if (monster.state === "attacking") return;
-        console.log("update tick");
 
         if (!this.attackStarted) {
             this.attackStarted = true;
@@ -51,6 +50,8 @@ export class DefaultAttackBehavior extends IBehavior {
             });
             console.log("TRYING TO ATTACK!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
         }
+        
+        console.log("update tick");
         this.elapsedAttackTicks ++;
         if (this.elapsedAttackTicks >= this.attackTicks) {
             console.log("ATTACK!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");

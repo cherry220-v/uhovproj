@@ -1,6 +1,6 @@
 {
     "id": "korban_v2",
-    "name": "Корбан Сергей Николаевич",
+    "name": "Корбан М",
 
     "startRoom": "1f.s",
 
@@ -8,9 +8,10 @@
         {
             "type": "default_moving",
             "config": {
-                "default_target": "4f.1s",
+                "default_target": "4f.420",
                 "agression": 6,
                 "spProgression": 10,
+                "laugh": "floor",
                 "chances": {"s": 50, "sp": 30, "e": 20}
             }
         },
@@ -18,7 +19,6 @@
             "type": "special_floor_attack",
             "config": {
                 "floor": 4,
-                "duration": 5,
                 "instantDeath": false,
                 "additionalPicture": "korban_head"
             }
@@ -30,8 +30,9 @@
         "На ДОУ пойдёшь"
     ],
     "sounds": {
-        "move": ["skrip_pola", "topot", "cheto_drugoye"],
-        "attack": ["svistok"],
-        "watching": ["tihiy_svistok"]
+        "move": ["footsteps1", "footsteps2", "footsteps3", "footsteps4"],
+        "attack": ["gosha_scream"],
+        "watching": ["svistok"],
+        "laugh": ["svistok"]
     }
 }

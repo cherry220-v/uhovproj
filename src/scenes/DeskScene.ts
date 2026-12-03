@@ -1,9 +1,10 @@
 import Phaser, { Scene } from "phaser";
 import type { IEventEmitter } from "../engine/events";
 import { MenuButton } from "../ui/MenuButton";
+import { GameSystems } from "../engine/GameSystems";
 
 export class DeskScene extends Scene {
-    private eventsBus: IEventEmitter | undefined;
+    private eventsBus!: IEventEmitter;
     private closeButton!: MenuButton;
 
     constructor() {
@@ -11,7 +12,7 @@ export class DeskScene extends Scene {
     }
 
     public init(data: { eventBus?: IEventEmitter }): void {
-        this.eventsBus = data?.eventBus;
+        this.eventsBus = GameSystems.getInstance().eventsBus;
     }
 
     public create(): void {
@@ -25,7 +26,8 @@ export class DeskScene extends Scene {
     }
 
     private closeScene(): void {
-        this.eventsBus?.emit("player:looking-end", {});
+        this.eventsBus.emit("player:looking-end", {});
+        this.eventsBus.emit("player:move", {sceneId: "NightScene"});
         this.scene.stop();
     }
 }

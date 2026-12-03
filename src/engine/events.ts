@@ -19,7 +19,7 @@ export interface GameEvents {
     "night:tick": {time: string;};
     "night:hour-next": {};
 
-    "player:move": {};
+    "player:move": {sceneId: string};
     "player:cameras": {};
     "player:door": {};
     "player:item-used": {itemid: string, player: Player};

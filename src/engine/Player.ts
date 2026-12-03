@@ -2,6 +2,8 @@ import { profile } from "../meta/profile";
 import { ITEM_ORDER, ITEM_NAMES } from "../meta/items";
 import { Energy } from "./Energy";
 import {
+    ENERGY_CAMERA_DRAIN_PER_SEC,
+    ENERGY_MINIGAME_COST,
     ITEM_ENERGY_EFFECT,
     STARTING_BURN_COUNT,
 } from "./rules";
@@ -25,6 +27,9 @@ export class Player {
     private usedItems: Set<string> = new Set();
     private nightItems: Map<string, number> = new Map();
 
+    private isUsingCameras: boolean = false;
+    private isInAScene: boolean = false;
+
     constructor(eventBus: IEventEmitter) {
         this.energy = new Energy();
         this.eventBus = eventBus;
@@ -36,9 +41,33 @@ export class Player {
         this.eventBus.on("player:item-used", this.onItemUsed);
         this.eventBus.on("player:item-gotf", this.itemGotF);
 
+        this.eventBus.on("player:move", this.onMove);
+        this.eventBus.on("player:cameras", this.onCameras);
+        this.eventBus.on("player:looking-end", this.onLookingEnd);
+
+        this.eventBus.on("night:tick", this.onNightTick);
+
         this.eventBus.on("night:end", this.saveInventory)
     }
 
+    private onCameras = (payload?: { energyCost?: number }): void => {
+        this.isUsingCameras = true;
+    };
+    private onMove = (payload: {sceneId: string}): void => {
+        if (payload.sceneId !== "NightScene")
+            this.isInAScene = true;
+    };
+    private onLookingEnd = (): void => {
+        this.isUsingCameras = false;
+        this.isInAScene = false;
+    };
+
+    private onNightTick = (): void => {
+        if (this.isUsingCameras)
+            this.energy.drain(ENERGY_CAMERA_DRAIN_PER_SEC);
+        if (this.isInAScene)
+            this.energy.drain(ENERGY_MINIGAME_COST);
+    };
 
     private saveInventory = (payload: {gameOver: boolean}) => {
         profile.setInventory(

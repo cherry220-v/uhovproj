@@ -13,15 +13,20 @@
                 "spProgression": 10,
                 "chances": {"s": 50, "sp": 30, "e": 20}
             }
+        },
+        {
+            "type": "door_attack"
         }
     ],
     "deathTexts": [
         "Удаляй игру лох",
-        "Дем не сдашь"
+        "Дем не сдашь",
+        "Вам повестка"
     ],
     "sounds": {
-        "move": ["skrip_pola", "topot", "cheto_drugoye"],
-        "attack": ["scream_1"],
-        "watching": ["laugh_1"]
+        "move": ["footsteps1", "footsteps2", "footsteps3", "footsteps4"],
+        "attack": ["povestka"],
+        "watching": ["laugh1"],
+        "laugh": ["ring"]
     }
 }

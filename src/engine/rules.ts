@@ -2,9 +2,9 @@ export const ENERGY_MAX = 50;
 
 export const ENERGY_IDLE_DRAIN_PER_SEC = 0.25;
 
-export const ENERGY_CAMERA_DRAIN_PER_SEC = 2;
+export const ENERGY_CAMERA_DRAIN_PER_SEC = 1;
 
-export const ENERGY_MINIGAME_COST = 10;
+export const ENERGY_MINIGAME_COST = 2;
 
 export const STARTING_BURN_COUNT = 2;
 

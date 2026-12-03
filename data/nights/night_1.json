@@ -11,63 +11,75 @@
 
     "hours": {
         "0": {
-            "activeMonsters": ["blob"],
+            "activeMonsters": ["zinko_v1", "korban_v13", "blob"],
             "monsters": {
-                "blob": {
-                    "intelligence": 10,
+                "zinko_v1": {
+                    "intelligence": 7,
                     "behaviors": {
                     }
-                }
+                },
+                "korban_v13": {"intelligence": 5},
+                "blob": {"intelligence": 8}
             }
         },
         "1": {
-            "activeMonsters": ["blob"],
+            "activeMonsters": ["zinko_v1", "korban_v13", "blob"],
             "monsters": {
-                "blob": {
-                    "intelligence": 10,
+                "zinko_v1": {
+                    "intelligence": 7,
                     "behaviors": {
                     }
-                }
+                },
+                "korban_v13": {"intelligence": 5},
+                "blob": {"intelligence": 8}
             }
         },
         "2": {
-            "activeMonsters": ["blob"],
+            "activeMonsters": ["zinko_v1", "korban_v13", "blob"],
             "monsters": {
-                "blob": {
-                    "intelligence": 10,
+                "zinko_v1": {
+                    "intelligence": 7,
                     "behaviors": {
                     }
-                }
+                },
+                "korban_v13": {"intelligence": 5},
+                "blob": {"intelligence": 8}
             }
         },
         "3": {
-            "activeMonsters": ["blob"],
+            "activeMonsters": ["zinko_v1", "korban_v13", "blob"],
             "monsters": {
-                "blob": {
-                    "intelligence": 10,
+                "zinko_v1": {
+                    "intelligence": 7,
                     "behaviors": {
                     }
-                }
+                },
+                "korban_v13": {"intelligence": 5},
+                "blob": {"intelligence": 8}
             }
         },
         "4": {
-            "activeMonsters": ["blob"],
+            "activeMonsters": ["zinko_v1", "korban_v13", "blob"],
             "monsters": {
-                "blob": {
-                    "intelligence": 10,
+                "zinko_v1": {
+                    "intelligence": 7,
                     "behaviors": {
                     }
-                }
+                },
+                "korban_v13": {"intelligence": 5},
+                "blob": {"intelligence": 8}
             }
         },
         "5": {
-            "activeMonsters": ["blob"],
+            "activeMonsters": ["zinko_v1", "korban_v13", "blob"],
             "monsters": {
-                "blob": {
-                    "intelligence": 10,
+                "zinko_v1": {
+                    "intelligence": 7,
                     "behaviors": {
                     }
-                }
+                },
+                "korban_v13": {"intelligence": 5},
+                "blob": {"intelligence": 8}
             }
         }
     }

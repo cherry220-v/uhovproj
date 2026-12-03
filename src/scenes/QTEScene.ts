@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import type { IEventEmitter } from "../engine/events";
 import type { SpecialMinigameRequest } from "../ai/behaviors/special/SpecialActionBehavior";
+import { GameSystems } from "../engine/GameSystems";
 
 const QTE_CODES: string[] = [
     "tryexcept",
@@ -16,7 +17,7 @@ interface QTEData extends SpecialMinigameRequest {
 }
 
 export class QTEScene extends Phaser.Scene {
-    private eventsBus: IEventEmitter | undefined;
+    private eventsBus!: IEventEmitter;
 
     private code = "";
     private progress = 0;
@@ -37,7 +38,7 @@ export class QTEScene extends Phaser.Scene {
     }
 
     public init(data: { eventBus?: IEventEmitter }): void {
-        this.eventsBus = data?.eventBus;
+        this.eventsBus = GameSystems.getInstance().eventsBus;
     }
 
     public create(data: QTEData): void {
@@ -191,12 +192,13 @@ export class QTEScene extends Phaser.Scene {
             this
         );
 
-        this.eventsBus?.emit("monster:special-finish", {
+        this.eventsBus.emit("monster:special-finish", {
             monsterId: this.request.monsterId,
             actionId: this.request.actionId,
             result: { success }
         });
-        this.eventsBus?.emit("player:looking-end", {});
+        this.eventsBus.emit("player:looking-end", {});
+        this.eventsBus.emit("player:move", {sceneId: "NightScene"});
 
         this.scene.resume("NightScene");
         this.scene.stop();
