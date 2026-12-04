@@ -60,6 +60,7 @@ export interface GameEvents {
     "monitor:minigame-pending": SpecialMinigameRequest;
     "monitor:minigame-pending-end": SpecialMinigameRequest;
     "minigame:accept": SpecialMinigameRequest;
+    "roomview:set-layer-texture": {layerId: string};
 }
 
 export interface IEventEmitter<Events = GameEvents> {

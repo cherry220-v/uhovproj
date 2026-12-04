@@ -37,7 +37,7 @@ type RoomLayers = "none" | "classroom-computer" | "classroom-desk" | "classroom-
 const RoomLayersCoords: Record<string, {fx: number, fy: number, zoom: number, activeLayers: string[]}> = {
     "none": { fx: 0.45, fy: 0.5, zoom: 1, activeLayers: [] },
     "classroom-computer": { fx: 0.46, fy: 0.62, zoom: 1.8, activeLayers: ["classroom-computer", "burn", "monster", "chalk", "hair"] },
-    "classroom-desk": { fx: 0.27, fy: 0.3, zoom: 1.3, activeLayers: [] },
+    "classroom-desk": { fx: 0.27, fy: 0.3, zoom: 1.3, activeLayers: ["classroom-desk"] },
     "classroom-door": { fx: 0.74, fy: 0.38, zoom: 1.4, activeLayers: ["classroom-door"] },
 
 } as const;
@@ -70,7 +70,12 @@ export class RoomView {
 
     public roomLayers: Record<string, Phaser.GameObjects.Image> = {};
     public onLayerClick: Record<string, () => void> = {};
-
+    private onRoomLayerTexture = (data: {
+        layerId: string;
+    }): void => {
+        if (!this.player.hasItem("chalk"))
+            this.setLayerTexture("chalk", "chalk-none");
+    };
     private onDeskKey = () => this.lookAt("classroom-desk");
     private onDoorKey = () => this.lookAt("classroom-door");
     private onComputerKey = () => this.lookAt("classroom-computer");
@@ -96,7 +101,10 @@ export class RoomView {
         this.bus.on("player:looking-end", this.onLookingEnd,
             this
         );
-
+        this.bus.on(
+            "roomview:set-layer-texture",
+            this.onRoomLayerTexture
+        );
         this.bus.on("night:tick", this.onNightTick);
 
         for (const spot of options.spots.spots) {
@@ -236,7 +244,10 @@ export class RoomView {
     public destroy(): void {
         this.bus.off("night:tick", this.onNightTick);
         this.bus.off("player:looking-end", this.onLookingEnd, this);
-
+        this.bus.off(
+            "roomview:set-layer-texture",
+            this.onRoomLayerTexture
+        );
         this.bgLayer.destroy();
         this.monsterLayer.destroy();
         this.fgLayer.destroy();

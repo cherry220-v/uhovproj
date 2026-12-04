@@ -149,4 +149,22 @@ export class SpecialActionBehavior implements ISpecialActionBehavior {
         this.elapsed = 0;
         this.resolved = false;
     }
+
+    public onLose(request: SpecialMinigameRequest): void {
+        switch (request.actionId) {
+            case "hacker_qte":
+                const floorManager = GameSystems.getInstance().floorManager;
+                floorManager.deactivateAll();
+                
+                break;
+
+            case "chalk_desk": {
+                const monster = GameSystems.getInstance().monsterManager.getById(request.monsterId);
+                if (!monster) return;
+
+                monster.state = "attacking";
+                break;
+            }
+        }
+    }
 }

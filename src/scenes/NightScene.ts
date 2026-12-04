@@ -75,7 +75,13 @@ export class NightScene extends Phaser.Scene {
 
     private roomDataReady!: Promise<void>;
     private monsters!: MonsterConfig[];
-
+    private onNightEnd = (payload: { gameOver: boolean }) => {
+        if (!payload.gameOver)
+            this.winNight();
+    }
+    private onMonsterLaugh = (payload: { sound: string }) => { console.log(payload.sound); this.sound.add(payload.sound).play(); }
+    private onMonsterMimic = (payload: { monsterId: string, soundId: string }) => { console.log(payload.soundId); this.sound.add(payload.soundId).play(); }
+    private onMoveFloor = (payload: { monster: Monster, floor: number }) => { this.sound.add(randomChoice(payload.monster.sounds!.move ?? []) ?? "").play(); }
     private onMonsterAttack = (request: { monster: Monster, deathText: string }) => {
         if (this.nightManager.gameOver) return;
         this.roomView.disableHotkeys();
@@ -109,6 +115,7 @@ export class NightScene extends Phaser.Scene {
         }
         console.log("init end");
     }
+
     private initSystems(): void {
         const systems = GameSystems.getInstance();
 
@@ -119,131 +126,6 @@ export class NightScene extends Phaser.Scene {
         this.nightManager = systems.nightManager;
         this.minigameManager = systems.minigameManager;
     }
-    preload(): void {
-        console.log("preload start");
-        console.info("Night: "+this.nightConfig?.id, this.nightConfig!.floors);
-        const width = this.scale.width;
-        const height = this.scale.height;
-
-        const progressBar = this.add.graphics();
-        const progressBox = this.add.graphics();
-
-        progressBox.fillStyle(0x222222, 0.8);
-        progressBox.fillRect(width / 2 - 160, height / 2 - 25, 320, 50);
-
-        const loadingText = this.add.text(
-            width / 2,
-            height / 2 - 50,
-            "Загрузка...",
-            {
-                fontSize: "20px",
-                color: "#ffffff"
-            }
-        ).setOrigin(0.5);
-
-        const percentText = this.add.text(
-            width / 2,
-            height / 2,
-            "0%",
-            {
-                fontSize: "18px",
-                color: "#ffffff"
-            }
-        ).setOrigin(0.5);
-
-        this.load.on("progress", (value: number) => {
-            percentText.setText(`${Math.floor(value * 100)}%`);
-
-            progressBar.clear();
-            progressBar.fillStyle(0xffffff, 1);
-            progressBar.fillRect(
-                width / 2 - 150,
-                height / 2 - 15,
-                300 * value,
-                30
-            );
-        });
-
-        this.load.once("complete", () => {
-            progressBar.destroy();
-            progressBox.destroy();
-            loadingText.destroy();
-            percentText.destroy();
-        });
-
-        this.load.on('loaderror', (file: Phaser.Loader.File) => {
-            console.error(
-                `[LOAD ERROR] key=${file.key}, type=${file.type}, url=${file.src}`
-            );
-        });
-
-        this.load.image('classroom-photo', 'assets/rooms/4/4f.420.b.jpg');
-        this.load.image('classroom-computer', 'assets/rooms/4/layers/computer.png')
-        this.load.image('classroom-desk', 'assets/rooms/4/layers/desk.png')
-        this.load.image('classroom-door', 'assets/rooms/4/layers/door.png')
-        this.load.image('burn-full', 'assets/rooms/4/layers/burn-full.png')
-        this.load.image('burn-crumpled', 'assets/rooms/4/layers/burn-crumpled.png')
-        this.load.image('hair-none', 'assets/rooms/4/layers/hair-none.png')
-        this.load.image('hair', 'assets/rooms/4/layers/hair.png')
-        this.load.image('chalk-none', 'assets/rooms/4/layers/chalk-none.png')
-        this.load.image('chalk-full', 'assets/rooms/4/layers/chalk.png')
-        this.load.image('monster-full', 'assets/rooms/4/layers/monster-full.png')
-        this.load.image('monster-crumpled', 'assets/rooms/4/layers/monster-crumpled.png')
-
-        this.load.audio('camera_ambient', 'assets/sounds/camera_ambient.mp3');
-        this.load.audio('sfx_hover', 'assets/sounds/ui_hover.wav');
-        this.load.audio('sfx_click', 'assets/sounds/ui_click.wav');
-
-        const soundFiles = import.meta.glob('../../public/assets/sounds/*.{mp3,wav,ogg}');
-
-        for (const path of Object.keys(soundFiles)) {
-            const fileName = path.split('/').pop();
-            const id = fileName!.replace(/\.(mp3|wav|ogg)$/i, '');
-
-            const url = `/assets/sounds/${fileName}`;
-            this.load.audio(id, url);
-        }
-
-        console.info("Loading floor map textures...")
-        let fmf = 0;
-        for (let floor = 1; floor <= 4; floor++) {
-            this.load.image(floorTextureKey(floor), `assets/ui/floors/floor_${floor}.png`);
-            fmf++;
-        }
-        console.info("Loaded "+fmf+" textures");
-
-        const activeFloors = this.floorManager.getActiveFloors();
-
-        console.log("Active floors:", activeFloors);
-
-        console.info("Loading rooms textures...")
-        let rt = 0;
-        activeFloors.forEach(floor => {
-            const cameras = floorMap[floor.id]?.cameras ?? [];
-
-            for (const cameraId of cameras) {
-                this.load.image(cameraId, `assets/rooms/${floor.id}/${cameraId}.jpg`);
-                rt++;
-            }
-        });
-        console.info("Loaded "+rt+" textures");
-
-        console.info("Loading monsters textures...")
-        let mt = 0;
-        for (const config of this.monsters) {
-            this.load.image(`monster_${config.id}`, `assets/monsters/${config.id}.png`);
-            mt++;
-        }
-        console.info("Loaded "+mt+" textures");
-
-        console.info("Loading rooms layers textures...")
-        let rlt = 0;
-        for (const asset of getLayerAssets()) {
-            this.load.image(asset.key, `assets/rooms/${asset.floor}/layers/${asset.file}.png`);
-            rlt++;
-        }
-        console.info("Loaded "+rlt+" textures");
-    }
 
     create(): void {
         this.cameras.main.fadeIn(1000, 0, 0, 0);
@@ -251,49 +133,18 @@ export class NightScene extends Phaser.Scene {
         this.sound.stopByKey('theme');
 
         this.jumpscare = new JumpscareManager(this);
-
-        this.bus.on(
-            "minigame:accept",
-            this.runMinigame,
+        this.events.on(
+            Phaser.Scenes.Events.RESUME,
+            this.sub,
             this
         );
 
-        this.bus.on(
-            "monster:attack",
-            this.onMonsterAttack,
+        this.events.on(
+            Phaser.Scenes.Events.PAUSE,
+            this.unSub,
             this
         );
-
-        this.bus.on(
-            "night:tick",
-            this.tickUpdate,
-            this
-        );
-
-        this.bus.on(
-            "monster:laugh",
-            (payload: {sound: string}) => {console.log(payload.sound);this.sound.add(payload.sound).play();},
-            this
-        );
-
-        this.bus.on(
-            "monster:mimic-sound",
-            (payload: {monsterId: string, soundId: string}) => {console.log(payload.soundId);this.sound.add(payload.soundId).play();},
-            this
-        );
-
-        this.bus.on(
-            "monster:move-floor",
-            (payload: {monster: Monster, floor: number}) => {this.sound.add(randomChoice(payload.monster.sounds!.move ?? []) ?? "").play();},
-            this
-        );
-
-        const onNightEnd = (payload: { gameOver: boolean }) => {
-            if (!payload.gameOver)
-                this.winNight();
-        }
-
-        this.bus.on("night:end", onNightEnd);
+        this.sub();
 
         this.player.startNight();
 
@@ -535,18 +386,18 @@ export class NightScene extends Phaser.Scene {
     }
 
     private deskClicked(): void {
-        const deskMinigameEmit: SpecialMinigameRequest = {
-            monsterId: "manakova",
-            actionId: "special_desk",
-            roomId: "4f.420",
-            sceneId: "DeskScene",
-            duration: 10
-        };
-        this.bus.emit("minigame:accept", deskMinigameEmit);
+        if (this.monitorController.pendingRequest) {
+            this.bus.emit("minigame:accept", this.monitorController.pendingRequest);
+            return;
+        }
+
+        this.bus.emit("player:move", { sceneId: "DeskScene" });
+        this.scene.pause();
+        this.scene.launch("DeskScene", { eventBus: this.bus });
     }
 
     private doorClicked(): void {
-        this.bus.emit("player:move", {sceneId: "DoorScene"});
+        this.bus.emit("player:move", { sceneId: "DoorScene" });
         this.scene.pause();
         this.scene.launch("DoorScene", { eventBus: this.bus });
     }
@@ -612,6 +463,84 @@ export class NightScene extends Phaser.Scene {
         });
     }
 
+    private sub() {
+        this.bus.on(
+            "minigame:accept",
+            this.runMinigame,
+            this
+        );
+
+        this.bus.on(
+            "monster:attack",
+            this.onMonsterAttack,
+            this
+        );
+
+        this.bus.on(
+            "night:tick",
+            this.tickUpdate,
+            this
+        );
+        this.bus.on(
+            "monster:laugh",
+            this.onMonsterLaugh,
+            this
+        );
+
+        this.bus.on(
+            "monster:mimic-sound",
+            this.onMonsterMimic,
+            this
+        );
+
+        this.bus.on(
+            "monster:move-floor",
+            this.onMoveFloor,
+            this
+        );
+
+        this.bus.on("night:end", this.onNightEnd);
+    }
+
+    private unSub() {
+        this.bus.off(
+            "minigame:accept",
+            this.runMinigame,
+            this
+        );
+
+        this.bus.off(
+            "monster:attack",
+            this.onMonsterAttack,
+            this
+        );
+
+        this.bus.off(
+            "night:tick",
+            this.tickUpdate,
+            this
+        );
+        this.bus.off(
+            "monster:laugh",
+            this.onMonsterLaugh,
+            this
+        );
+
+        this.bus.off(
+            "monster:mimic-sound",
+            this.onMonsterMimic,
+            this
+        );
+
+        this.bus.off(
+            "monster:move-floor",
+            this.onMoveFloor,
+            this
+        );
+
+        this.bus.off("night:end", this.onNightEnd);
+    }
+
     private endGame(request: { monster: Monster, deathText: string }): void {
         this.sound.stopAll();
         this.scene.stop();
@@ -626,7 +555,7 @@ export class NightScene extends Phaser.Scene {
     private runMinigame(request: SpecialMinigameRequest): void {
         this.roomView.disableHotkeys();
         this.scene.pause();
-        this.bus.emit("player:move", {sceneId: request.sceneId});
+        this.bus.emit("player:move", { sceneId: request.sceneId });
         this.scene.launch(request.sceneId, { ...request, eventBus: this.bus });
     }
 }

@@ -109,7 +109,8 @@ export class DeathScene extends Phaser.Scene {
                 fontFamily: "Arial",
                 fontSize: "26px",
                 color: "#b5b5b5",
-                align: "center"
+                align: "center",
+                stroke: "#000000"
             }
         );
 

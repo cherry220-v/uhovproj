@@ -1,4 +1,5 @@
 import type { Monster } from "../Monster";
+import { SpecialMinigameRequest } from "./special/SpecialActionBehavior";
 
 export interface BehaviorMeta {
     type: string;
@@ -27,4 +28,5 @@ export abstract class IBehavior {
 export interface ISpecialActionBehavior extends IBehavior {
     accept(): void;
     resolve(success: boolean): void;
+    onLose(request: SpecialMinigameRequest): void;
 }

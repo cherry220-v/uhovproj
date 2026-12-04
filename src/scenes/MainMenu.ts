@@ -86,6 +86,7 @@ export class MainMenu extends Phaser.Scene {
         this.load.audio('sfx_hover', 'assets/sounds/ui_hover.wav');
         this.load.audio('sfx_click', 'assets/sounds/ui_click.wav');
         this.load.image('menu-bg', 'assets/menu/menu-bg.png');
+        this.load.video("preload-video", "assets/menu/load.mp4");
     }
 
     create(): void {
@@ -237,7 +238,7 @@ export class MainMenu extends Phaser.Scene {
                     const systems = GameSystems.getInstance();
                     await systems.readyPromise;
                     const monsters = await MonsterRegistry.getAll();
-                    this.scene.start(SceneKeys.NightScene, {
+                    this.scene.start("PreloadScene", {
                         night,
                         monsters
                     })

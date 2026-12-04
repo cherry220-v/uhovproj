@@ -21,7 +21,7 @@ export class SpecialMimicBehavior implements IBehavior {
     private cooldown = 0;
 
     private readonly BASE_INTERVAL = 15;
-    private readonly MIN_INTERVAL = 2;
+    private readonly MIN_INTERVAL = 5;
 
     constructor(config: SpecialMimicConfig, events: IEventEmitter) {
         this.config = config;

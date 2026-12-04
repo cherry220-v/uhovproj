@@ -29,10 +29,6 @@ export class MonsterManager {
 
     private onItemUsed = (payload: { itemid: string; player: Player }): void => {
         switch (payload.itemid) {
-            case "hair": {
-                this.disableMonsterById("burda");
-                break;
-            }
 
             case "pass_skip": {
                 this.disableMonsterById("korban_v2");
@@ -41,11 +37,6 @@ export class MonsterManager {
 
             case "chatgpt_pro": {
                 this.getById("kalambet")?.removeBehavior("special_qte");
-                break;
-            }
-
-            case "coca_tea": {
-                this.getById("kalambet")?.deactivate();
                 break;
             }
         }

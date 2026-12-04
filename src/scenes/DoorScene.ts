@@ -20,6 +20,9 @@ export class DoorScene extends Scene {
     private isAttackActive = false;
     private attackedMonsterId?: string;
 
+    private onMonsterLaugh = (payload: {sound: string}) => {console.log(payload.sound);this.sound.add(payload.sound).play();}
+    private onMonsterMimic = (payload: {monsterId: string, soundId: string}) => {console.log(payload.soundId);this.sound.add(payload.soundId).play();}
+
     private onMonsterAttack = (request: { monster: Monster, deathText: string }) => {
         this.jumpscare.play("monster_" + request.monster.id, randomChoice(request.monster.sounds!.attack ?? []));
         GameSystems.getInstance().nightManager.gameOver = true;
@@ -89,7 +92,7 @@ export class DoorScene extends Scene {
         setupLayer(this.bg, "door-open", DEPTH.ROOM_BG);
         setupLayer(this.wall, "door-open-b", DEPTH.ROOM_BG + 2);
         setupLayer(this.door, "door-open-d", DEPTH.FOREGROUND + 2);
-        GameSystems.getInstance().eventsBus.on(
+        this.eventsBus.on(
             "monster:attack",
             this.onMonsterAttack,
             this
@@ -97,13 +100,13 @@ export class DoorScene extends Scene {
 
         this.eventsBus.on(
             "monster:laugh",
-            (payload: {sound: string}) => {console.log(payload.sound);this.sound.add(payload.sound).play();},
+            this.onMonsterLaugh,
             this
         );
 
         this.eventsBus.on(
             "monster:mimic-sound",
-            (payload: {monsterId: string, soundId: string}) => {console.log(payload.soundId);this.sound.add(payload.soundId).play();},
+            this.onMonsterMimic,
             this
         );
 
@@ -188,6 +191,17 @@ private positionMonster(): void {
         this.input.keyboard?.off("keydown-E", this.closeScene, this);
 
         this.eventsBus.off("monster:attack-try", this.onAttackTry, this);
+        this.eventsBus.off(
+            "monster:laugh",
+            this.onMonsterLaugh,
+            this
+        );
+
+        this.eventsBus.off(
+            "monster:mimic-sound",
+            this.onMonsterMimic,
+            this
+        );
 
         this.eventsBus.emit("player:looking-end", {});
 

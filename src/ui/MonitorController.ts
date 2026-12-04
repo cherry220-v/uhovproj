@@ -71,7 +71,7 @@ export class MonitorController extends Phaser.GameObjects.Container {
     private monitorOpen = false;
     private flashlightUsing = false;
 
-    private pendingRequest: SpecialMinigameRequest | null = null;
+    public pendingRequest: SpecialMinigameRequest | null = null;
 
     private musicWithFade = (volume: number): void => {
         if (!this.cameraSound?.isPlaying) {
@@ -225,7 +225,7 @@ export class MonitorController extends Phaser.GameObjects.Container {
     }
 
     private updateMinigameButton(): void {
-        if (!this.pendingRequest) {
+        if (!this.pendingRequest || this.pendingRequest.actionId !== "hacker_qte") {
             this.acceptButton?.setVisible(false);
             return;
         }
@@ -239,14 +239,7 @@ export class MonitorController extends Phaser.GameObjects.Container {
 
     private onAcceptMinigame(): void {
         if (!this.pendingRequest) {
-            return
-            // this.pendingRequest = {
-            //     roomId: "4f.414",
-            //     sceneId: "QTEScene",
-            //     actionId: "hacker_qte",
-            //     duration: 30,
-            //     monsterId: "korban_v1"
-            // };
+            return;
         }
 
         this.events.emit("minigame:accept", this.pendingRequest);

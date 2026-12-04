@@ -11,9 +11,9 @@
 
     "hours": {
         "0": {
-            "activeMonsters": ["kalambet"],
+            "activeMonsters": ["manakova"],
             "monsters": {
-                "kalambet": {
+                "manakova": {
                     "intelligence": 7,
                     "behaviors": {
                     }
@@ -21,50 +21,50 @@
             }
         },
         "1": {
-            "activeMonsters": ["kalambet"],
+            "activeMonsters": ["manakova"],
             "monsters": {
-                "kalambet": {
-                    "intelligence": 7,
+                "manakova": {
+                    "intelligence": 5,
                     "behaviors": {
                     }
                 }
             }
         },
         "2": {
-            "activeMonsters": ["kalambet"],
+            "activeMonsters": ["manakova"],
             "monsters": {
-                "kalambet": {
-                    "intelligence": 7,
+                "manakova": {
+                    "intelligence": 5,
                     "behaviors": {
                     }
                 }
             }
         },
         "3": {
-            "activeMonsters": ["kalambet"],
+            "activeMonsters": ["manakova"],
             "monsters": {
-                "kalambet": {
-                    "intelligence": 7,
+                "manakova": {
+                    "intelligence": 5,
                     "behaviors": {
                     }
                 }
             }
         },
         "4": {
-            "activeMonsters": ["kalambet"],
+            "activeMonsters": ["manakova"],
             "monsters": {
-                "kalambet": {
-                    "intelligence": 7,
+                "manakova": {
+                    "intelligence": 5,
                     "behaviors": {
                     }
                 }
             }
         },
         "5": {
-            "activeMonsters": ["kalambet"],
+            "activeMonsters": ["manakova"],
             "monsters": {
-                "kalambet": {
-                    "intelligence": 7,
+                "manakova": {
+                    "intelligence": 5,
                     "behaviors": {
                     }
                 }

@@ -26,7 +26,6 @@
     "sounds": {
         "move": ["footsteps1", "footsteps2", "footsteps3", "footsteps4"],
         "attack": ["scream_2"],
-        "watching": ["laugh_1"],
         "laugh": ["laugh2"]
     }
 }

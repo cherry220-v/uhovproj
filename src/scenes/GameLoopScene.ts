@@ -9,10 +9,13 @@ import { MinigameManager } from "../ai/behaviors/special/MinigameManager";
 import { MonsterFactory } from "../ai/MonsterFactory";
 import { buildRoomGraph } from "../engine/RoomRegistry";
 import { MonsterRegistry } from "../ai/MonsterRegistry";
+import { DeskManager } from "../engine/DeskManager";
 
 export class GameLoopScene extends Phaser.Scene {
     private eventsBus!: IEventEmitter;
     private systems!: GameSystems;
+
+    private deskManagerTick = (payload: {time: string}) => {this.systems.deskManager.onGameTick();};
 
     constructor() {
         super({ key: "GameLoopScene" });
@@ -52,7 +55,15 @@ export class GameLoopScene extends Phaser.Scene {
             }}
         );
         this.systems.player = new Player(this.eventsBus);
+        this.systems.deskManager = new DeskManager();
+        this.eventsBus.on("night:tick", this.deskManagerTick);
+        
         this.systems.resolveReady();
+    }
+
+    public destroy() {
+        this.systems.floorManager.destroy();
+        this.eventsBus.off("night:tick", this.deskManagerTick);
     }
 
     update(_time: number, delta: number): void {

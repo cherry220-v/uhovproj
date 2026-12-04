@@ -8,6 +8,9 @@ import { SpecialFloorAttackBehavior } from "./attack/FloorAttackBehavior";
 import { DefaultAttackBehavior } from "./attack/DefaultAttackBehavior";
 import { DoorAttackBehavior } from "./attack/DoorAttackBehavior";
 import { ItemDodgeAttackBehavior } from "./attack/ItemDodgeAttack";
+import { RandomBehavior } from "./special/RandomBehavior";
+import { SoundBehavior } from "./special/SoundBehavior";
+import { ChalkStealBehavior } from "./special/ChalkStealBehavior";
 
 BehaviorRegistry.register(
     DefaultMovingBehavior.meta,
@@ -47,4 +50,19 @@ BehaviorRegistry.register(
 BehaviorRegistry.register(
     ItemDodgeAttackBehavior.meta,
     ItemDodgeAttackBehavior
+);
+
+BehaviorRegistry.register(
+    RandomBehavior.meta,
+    RandomBehavior
+);
+
+BehaviorRegistry.register(
+    SoundBehavior.meta,
+    SoundBehavior
+);
+
+BehaviorRegistry.register(
+    ChalkStealBehavior.meta,
+    ChalkStealBehavior
 );

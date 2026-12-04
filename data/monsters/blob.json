@@ -29,6 +29,6 @@
         "move": ["boom1"],
         "attack": ["blob_scream"],
         "watching": ["footsteps2"],
-        "laugh": ["laugh4"]
+        "laugh": ["laugh4", "laugh5"]
     }
 }

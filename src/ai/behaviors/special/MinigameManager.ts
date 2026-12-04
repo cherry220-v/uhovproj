@@ -107,8 +107,10 @@ export class MinigameManager {
         if (!behavior) return;
 
         behavior.resolve(event.result.success === true);
+        if (!event.result.success) behavior.onLose(request);
 
         if (event.result.ignored) {
+            behavior.onLose(request);
             this.applyIgnorePenalty(request);
         }
     }
@@ -116,6 +118,7 @@ export class MinigameManager {
     private applyIgnorePenalty(
         request: SpecialMinigameRequest
     ): void {
+        
         console.log("Ты проигнорировал специальное событие. Мы порвём тебе туз")
     }
 

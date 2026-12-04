@@ -1,0 +1,67 @@
+{
+    "id": "manakova",
+    "name": "Манакова Ольга Петровна",
+
+    "startRoom": "2f.216",
+
+    "behaviors": [
+        {
+            "type": "default_moving",
+            "config": {
+                "default_target": "4f.420",
+                "agression": 1,
+                "spProgression": 10,
+                "chances": {"s": 10, "sp": 70, "e": 20}
+            }
+        },
+        {
+        "type": "special_minigame",
+        "config": {
+                "actionId": "chalk_desk",
+                "sceneId": "DeskScene",
+                "duration": 30
+            }
+        },
+        {
+            "type": "random_behavior",
+            "config": {
+                "choices": {
+                    "chalk_steal_attack": {
+                        "layerId": "chalk"
+                    },
+                    "default_attack": {
+                    }
+                }
+            }
+        },
+        {
+            "type": "special_mimic",
+            "config": {
+                "monsterIds": ["blob", "burda", "kalambet", "manakova"]
+            }
+        },
+        {
+            "type": "sound",
+            "config": {
+                "sounds": {
+                    "activate": "manakova_active",
+                    "deactivate": "manakova_end",
+                    "move": "footsteps2",
+                    "watching": "laugh1",
+                    "special": "manakova_special",
+                    "returning": "footsteps3"
+                }
+            }
+        }
+    ],
+    "deathTexts": [
+        "НЕУДАЧНИК",
+        "У тебя нет будущего в программировании",
+        "Внимание анекдот!"
+    ],
+    "sounds": {
+        "move": ["footsteps1", "footsteps2", "footsteps3", "footsteps4"],
+        "attack": ["manakova_scream", "manakova_laugh2"],
+        "laugh": ["laugh2", "manakova_laugh", "manakova_laugh2"]
+    }
+}

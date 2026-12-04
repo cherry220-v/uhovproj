@@ -1,3 +1,6 @@
+import { IEventEmitter } from "./events";
+import { GameSystems } from "./GameSystems";
+
 export interface FloorConfig {
     id: number;
     name?: string;
@@ -5,12 +8,27 @@ export interface FloorConfig {
 }
 
 export class FloorManager {
+    private eventsBus: IEventEmitter;
     private floors: Map<number, FloorConfig> = new Map();
+    private floorsDisabledUntilHour = false;
 
+    private onHourUpdated(): void {
+        if (this.floorsDisabledUntilHour) {
+            this.floorsDisabledUntilHour = false;
+            const nightConfig = GameSystems.getInstance().nightManager.getConfig();
+            const activeIds = Object.entries(nightConfig.floors ?? {})
+                .filter(([_, isActive]) => isActive)
+                .map(([id]) => Number(id));
+
+            this.setActiveFloors(activeIds);
+        }
+    }
     constructor(configs: FloorConfig[] = []) {
         for (const config of configs) {
             this.addFloor(config);
         }
+        this.eventsBus = GameSystems.getInstance().eventsBus;
+        this.eventsBus.on("night:hour-next", this.onHourUpdated);
     }
 
     public addFloor(config: FloorConfig): void {
@@ -89,7 +107,10 @@ export class FloorManager {
             floor.active = false;
         }
     }
-
+    public disableFloorsForHour(): void {
+        this.floorsDisabledUntilHour = true;
+        this.deactivateAll();
+    }
     public get size(): number {
         return this.floors.size;
     }
@@ -99,6 +120,7 @@ export class FloorManager {
     }
 
     public destroy(): void {
+        this.eventsBus.off("night:hour-next", this.onHourUpdated);
         this.clear();
     }
 }

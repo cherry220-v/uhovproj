@@ -40,20 +40,6 @@ export class ItemDodgeAttackBehavior extends IBehavior {
                 }
                 break;
 
-            case "pass_skip":
-                if (monster.id === "korban_v2") {
-                    GameSystems.getInstance().monsterManager.disableMonster(monster);
-                    dodged = true;
-                }
-                break;
-
-            case "chatgpt_pro":
-                if (monster.id === "kalambet") {
-                    monster.removeBehavior("special_minigame");
-                    dodged = true;
-                }
-                break;
-
             case "coca_tea":
                 if (monster.id === "kalambet") {
                     monster.deactivate();
