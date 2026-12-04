@@ -45,6 +45,23 @@ export class MinigameManager {
     private onAcceptMinigame(request: SpecialMinigameRequest): void {
         if (this.activeRequest) return;
 
+        if (
+            !this.pendingRequest ||
+            this.pendingRequest.monsterId !== request.monsterId ||
+            this.pendingRequest.actionId !== request.actionId
+        ) return;
+
+        const monster = this.monsters.getById(request.monsterId);
+        if (!monster) return;
+
+        const behavior = monster.getBehavior<ISpecialActionBehavior>(
+            "special_minigame"
+        );
+
+        if (!behavior) return;
+
+        behavior.accept();
+
         this.activeRequest = request;
         this.pendingRequest = null;
 

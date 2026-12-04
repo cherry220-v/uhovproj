@@ -52,21 +52,6 @@ export class Energy {
     }
 
     update(deltaMs: number): void {
-        if (this._depleted) return;
-
-        const seconds = deltaMs / 1000;
-        let rate = ENERGY_IDLE_DRAIN_PER_SEC;
-        if (this._cameraActive) {
-            rate += ENERGY_CAMERA_DRAIN_PER_SEC;
-        }
-
-        this._current = Math.max(0, this._current - rate * seconds);
-
-        if (this._current <= 0) {
-            this._current = 0;
-            this._depleted = true;
-            this.fireDepleted();
-        }
     }
 
     drain(amount: number): number {

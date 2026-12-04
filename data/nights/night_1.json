@@ -11,75 +11,63 @@
 
     "hours": {
         "0": {
-            "activeMonsters": ["zinko_v1", "korban_v13", "blob"],
+            "activeMonsters": ["kalambet"],
             "monsters": {
-                "zinko_v1": {
+                "kalambet": {
                     "intelligence": 7,
                     "behaviors": {
                     }
-                },
-                "korban_v13": {"intelligence": 5},
-                "blob": {"intelligence": 8}
+                }
             }
         },
         "1": {
-            "activeMonsters": ["zinko_v1", "korban_v13", "blob"],
+            "activeMonsters": ["kalambet"],
             "monsters": {
-                "zinko_v1": {
+                "kalambet": {
                     "intelligence": 7,
                     "behaviors": {
                     }
-                },
-                "korban_v13": {"intelligence": 5},
-                "blob": {"intelligence": 8}
+                }
             }
         },
         "2": {
-            "activeMonsters": ["zinko_v1", "korban_v13", "blob"],
+            "activeMonsters": ["kalambet"],
             "monsters": {
-                "zinko_v1": {
+                "kalambet": {
                     "intelligence": 7,
                     "behaviors": {
                     }
-                },
-                "korban_v13": {"intelligence": 5},
-                "blob": {"intelligence": 8}
+                }
             }
         },
         "3": {
-            "activeMonsters": ["zinko_v1", "korban_v13", "blob"],
+            "activeMonsters": ["kalambet"],
             "monsters": {
-                "zinko_v1": {
+                "kalambet": {
                     "intelligence": 7,
                     "behaviors": {
                     }
-                },
-                "korban_v13": {"intelligence": 5},
-                "blob": {"intelligence": 8}
+                }
             }
         },
         "4": {
-            "activeMonsters": ["zinko_v1", "korban_v13", "blob"],
+            "activeMonsters": ["kalambet"],
             "monsters": {
-                "zinko_v1": {
+                "kalambet": {
                     "intelligence": 7,
                     "behaviors": {
                     }
-                },
-                "korban_v13": {"intelligence": 5},
-                "blob": {"intelligence": 8}
+                }
             }
         },
         "5": {
-            "activeMonsters": ["zinko_v1", "korban_v13", "blob"],
+            "activeMonsters": ["kalambet"],
             "monsters": {
-                "zinko_v1": {
+                "kalambet": {
                     "intelligence": 7,
                     "behaviors": {
                     }
-                },
-                "korban_v13": {"intelligence": 5},
-                "blob": {"intelligence": 8}
+                }
             }
         }
     }

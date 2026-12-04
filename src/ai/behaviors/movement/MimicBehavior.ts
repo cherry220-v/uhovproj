@@ -1,6 +1,9 @@
+import Phaser, { Game } from "phaser";
 import type { IEventEmitter } from "../../../engine/events";
 import type { Monster } from "../../Monster";
 import type { IBehavior, BehaviorMeta } from "../IBehavior";
+import { GameSystems } from "../../../engine/GameSystems";
+import { randomChoice } from "../../../engine/utils";
 
 export interface SpecialMimicConfig {
     monsterIds: string[];
@@ -17,12 +20,12 @@ export class SpecialMimicBehavior implements IBehavior {
     private events: IEventEmitter;
     private cooldown = 0;
 
-    private readonly BASE_INTERVAL = 15_000;
-    private readonly MIN_INTERVAL = 2_000;
+    private readonly BASE_INTERVAL = 15;
+    private readonly MIN_INTERVAL = 2;
 
     constructor(config: SpecialMimicConfig, events: IEventEmitter) {
         this.config = config;
-        this.events = events;
+        this.events = GameSystems.getInstance().eventsBus;
     }
 
     get meta() {
@@ -43,20 +46,29 @@ export class SpecialMimicBehavior implements IBehavior {
         }
     }
 
-    public update(monster: Monster, delta: number): void {
+    public update(monster: Monster): void {
         if (!monster.isActive || monster.state !== "idle") return;
         if (this.config.monsterIds.length === 0) return;
 
-        this.cooldown -= delta;
-        if (this.cooldown > 0) return;
+        if (this.cooldown > 0) {
+            this.cooldown--;
+            return;
+        }
 
-        const soundId = Phaser.Utils.Array.GetRandom(
-            this.config.monsterIds
-        )+"_walk";
-        
+        const m = randomChoice(this.config.monsterIds) ?? "korban_v1";
+        const monsterManager = GameSystems.getInstance().monsterManager;
+        const sounds = monsterManager.getById(m)?.sounds;
+        const sType = randomChoice([1, 2, 3]);
+        let soundL: string[] = [];
+        switch(sType) {
+            case 1: { soundL = sounds!.move!; break;}
+            case 2: { soundL = sounds!.watching!; break;}
+            case 3: { soundL = sounds!.laugh!; break;}
+        }
+
         this.events.emit("monster:mimic-sound", {
             monsterId: monster.id,
-            soundId,
+            soundId:randomChoice(soundL)??"footsteps1",
             floor: 4,
         });
 
@@ -65,6 +77,8 @@ export class SpecialMimicBehavior implements IBehavior {
             this.BASE_INTERVAL / (1 + Math.max(0, monster.intelligence))
         );
 
-        this.cooldown = interval * Phaser.Math.FloatBetween(0.7, 1.3);
+        this.cooldown = Math.ceil(
+            interval * Phaser.Math.FloatBetween(0.7, 1.3)
+        );
     }
 }

@@ -114,7 +114,8 @@ export class DefaultMovingBehavior extends IBehavior {
 
         if (this.blocked) {
             this.blocked = false;
-            this.resetAfterSpecial();
+            if (monster.hasBehavior("special_minigame"))
+                this.resetAfterSpecial();
         }
 
         if (monster.state === "returning") {
@@ -204,43 +205,51 @@ export class DefaultMovingBehavior extends IBehavior {
         const match = roomId.match(/^(\d+)f\./i);
         return match ? Number(match[1]) : null;
     }
-    private selectDestination(room: RoomConfig): string | null {
-        const ways = Object.keys(room.ways ?? {});
-        if (ways.length === 0) return null;
+private selectDestination(room: RoomConfig): string | null {
+    const ways = Object.keys(room.ways ?? {});
+    if (ways.length === 0) return null;
 
-        const specialWays = Object.keys(room.specialWays ?? {});
-        const stairs = ways.filter(id => id.endsWith(".s"));
-        const ordinary = ways.filter(id => !id.endsWith(".s"));
+    // Специальные комнаты среди обычных переходов
+    const specialRooms = ways.filter((id) =>
+        this.graph.getRoom(id)?.isSpecial === true
+    );
 
-        const stairChance = Math.min(
-            100,
-            Math.max(0, this.chances.s + this.config.agression * 5)
-        );
+    const stairs = ways.filter(id => id.endsWith(".s"));
 
-        if (this.chances.sp > 50) {
-            const special = this.rollSpecial(specialWays);
-            if (special) return special;
+    const ordinary = ways.filter(
+        id => !id.endsWith(".s") &&
+              !specialRooms.includes(id)
+    );
 
-            const stair = this.rollStairs(stairs, stairChance);
-            if (stair) return stair;
-        } else {
-            const stair = this.rollStairs(stairs, stairChance);
-            if (stair) return stair;
+    const stairChance = Math.min(
+        100,
+        Math.max(0, this.chances.s + this.config.agression * 5)
+    );
 
-            const special = this.rollSpecial(specialWays);
-            if (special) return special;
-        }
+    if (this.chances.sp > 50) {
+        const special = this.rollSpecial(specialRooms);
+        if (special) return special;
 
-        if (ordinary.length > 0) {
-            return this.randomItem(ordinary);
-        }
+        const stair = this.rollStairs(stairs, stairChance);
+        if (stair) return stair;
+    } else {
+        const stair = this.rollStairs(stairs, stairChance);
+        if (stair) return stair;
 
-        if (stairs.length > 0) {
-            return this.randomItem(stairs);
-        }
-
-        return this.randomItem(ways);
+        const special = this.rollSpecial(specialRooms);
+        if (special) return special;
     }
+
+    if (ordinary.length > 0) {
+        return this.randomItem(ordinary);
+    }
+
+    if (stairs.length > 0) {
+        return this.randomItem(stairs);
+    }
+
+    return this.randomItem(ways);
+}
 
     private rollSpecial(specialWays: string[]): string | null {
         if (specialWays.length === 0) return null;
@@ -385,15 +394,32 @@ export class DefaultMovingBehavior extends IBehavior {
             this.mode = "idle";
             return;
         }
+
         const oldFloor = Number(monster.currentRoom.split("f.")[0]);
+
         monster.currentRoom = this.selectedWay;
         monster.spot = this.pickSpot(monster.currentRoom);
+
         const newFloor = Number(monster.currentRoom.split("f.")[0]);
-        if (oldFloor !== newFloor)
-            this.events.emit("monster:move-floor", {monster: monster, floor: newFloor});
+
+        if (oldFloor !== newFloor) {
+            this.events.emit("monster:move-floor", {
+                monster,
+                floor: newFloor
+            });
+        }
+
         this.selectedWay = null;
         this.remainingTicks = 0;
         this.mode = "idle";
+
+        const room = this.graph.getRoom(monster.currentRoom);
+
+        if (room?.isSpecial && monster.hasBehavior("special_minigame")) {
+            monster.state = "special";
+            monster.quickTarget = null;
+            return;
+        }
 
         this.restTicks = this.randomRest();
         monster.state = "idle";

@@ -95,6 +95,18 @@ export class DoorScene extends Scene {
             this
         );
 
+        this.eventsBus.on(
+            "monster:laugh",
+            (payload: {sound: string}) => {console.log(payload.sound);this.sound.add(payload.sound).play();},
+            this
+        );
+
+        this.eventsBus.on(
+            "monster:mimic-sound",
+            (payload: {monsterId: string, soundId: string}) => {console.log(payload.soundId);this.sound.add(payload.soundId).play();},
+            this
+        );
+
         this.eventsBus.on("monster:attack-try", this.onAttackTry, this);
 
         const monsters = GameSystems.getInstance().monsterManager.getAll();

@@ -1,3 +1,4 @@
+import { ItemDodgeAttackBehavior } from "./behaviors/attack/ItemDodgeAttack";
 import type { IBehavior } from "./behaviors/IBehavior";
 
 export type MonsterState =
@@ -60,7 +61,8 @@ export class Monster {
         this.sounds = sounds;
     }
 
-    public cancelAttack(): void {
+    public cancelAttack(item=false): void {
+        if (!item && this.hasBehavior("item_dodge_attack")) return;
         this.state = "returning";
         this.targetRoom = null;
         this.quickTarget = null;

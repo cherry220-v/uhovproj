@@ -36,7 +36,7 @@ const ROOM_SIZE = { width: 1600, height: 702 };
 type RoomLayers = "none" | "classroom-computer" | "classroom-desk" | "classroom-door";
 const RoomLayersCoords: Record<string, {fx: number, fy: number, zoom: number, activeLayers: string[]}> = {
     "none": { fx: 0.45, fy: 0.5, zoom: 1, activeLayers: [] },
-    "classroom-computer": { fx: 0.46, fy: 0.62, zoom: 1.8, activeLayers: ["classroom-computer", "burn", "monster", "chalk"] },
+    "classroom-computer": { fx: 0.46, fy: 0.62, zoom: 1.8, activeLayers: ["classroom-computer", "burn", "monster", "chalk", "hair"] },
     "classroom-desk": { fx: 0.27, fy: 0.3, zoom: 1.3, activeLayers: [] },
     "classroom-door": { fx: 0.74, fy: 0.38, zoom: 1.4, activeLayers: ["classroom-door"] },
 

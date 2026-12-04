@@ -25,5 +25,6 @@ export abstract class IBehavior {
 }
 
 export interface ISpecialActionBehavior extends IBehavior {
+    accept(): void;
     resolve(success: boolean): void;
 }

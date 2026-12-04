@@ -190,7 +190,7 @@ export class MonitorController extends Phaser.GameObjects.Container {
 
     private onMinigamePending(request: SpecialMinigameRequest): void {
         this.pendingRequest = request;
-
+        console.log("Minigame pending", request);
         this.updateMinigameButton();
     }
     
@@ -232,7 +232,7 @@ export class MonitorController extends Phaser.GameObjects.Container {
 
         const isCorrectRoom =
             getRoomIdFromCamera(this.activeCamera) ===
-            getRoomIdFromCamera(this.pendingRequest.roomId);
+            this.pendingRequest.roomId;
 
         this.acceptButton?.setVisible(isCorrectRoom);
     }
@@ -391,6 +391,7 @@ export class MonitorController extends Phaser.GameObjects.Container {
         this.syncOverlays();
         this.syncMonsters();
         this.fixRenderOrder();
+        this.updateMinigameButton();
     }
 
     private syncOverlays(): void {

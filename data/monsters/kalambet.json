@@ -2,25 +2,28 @@
     "id": "kalambet",
     "name": "Каламбет Владислав Борисович",
 
-    "startRoom": "3f.318",
+    "startRoom": "2f.216",
 
     "behaviors": [
         {
             "type": "default_moving",
             "config": {
                 "default_target": "4f.420",
-                "agression": 6,
+                "agression": 1,
                 "spProgression": 10,
-                "chances": {"s": 30, "sp": 40, "e": 30}
+                "chances": {"s": 10, "sp": 70, "e": 20}
             }
         },
         {
         "type": "special_minigame",
         "config": {
                 "actionId": "hacker_qte",
-                "scene": "QTEScene",
+                "sceneId": "QTEScene",
                 "duration": 30
             }
+        },
+        {
+            "type": "item_dodge_attack"
         }
     ],
     "deathTexts": [
@@ -29,8 +32,9 @@
         ""
     ],
     "sounds": {
-        "move": ["skrip_pola", "topot", "cheto_drugoye"],
-        "attack": ["scream_1"],
-        "watching": ["laugh_1"]
+        "move": ["footsteps1", "footsteps2", "footsteps3", "footsteps4"],
+        "attack": ["scream_2"],
+        "watching": ["laugh_1"],
+        "laugh": ["laugh2"]
     }
 }

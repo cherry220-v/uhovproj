@@ -1,4 +1,5 @@
 import { IEventEmitter } from "../../../engine/events";
+import { GameSystems } from "../../../engine/GameSystems";
 import type { Monster } from "../../Monster";
 import type { ISpecialActionBehavior, BehaviorMeta } from "../IBehavior";
 
@@ -7,12 +8,11 @@ export interface SpecialActionConfig {
     sceneId?: string;
     roomId?: string;
     duration?: number;
-
-    cooldownMs?: number;
+    cooldown?: number;
 }
 
 const DEFAULT_SCENE_ID = "QTEScene";
-const DEFAULT_COOLDOWN_MS = 45_000;
+const DEFAULT_COOLDOWN = 45;
 
 export interface SpecialMinigameRequest {
     monsterId: string;
@@ -38,6 +38,7 @@ export class SpecialActionBehavior implements ISpecialActionBehavior {
     private events: IEventEmitter;
 
     private active = false;
+    private accepted = false;
     private elapsed = 0;
     private resolved = false;
     private cooldown = 0;
@@ -49,7 +50,7 @@ export class SpecialActionBehavior implements ISpecialActionBehavior {
         events: IEventEmitter
     ) {
         this.config = config;
-        this.events = events;
+        this.events = GameSystems.getInstance().eventsBus;
     }
 
     get meta() {
@@ -65,14 +66,18 @@ export class SpecialActionBehavior implements ISpecialActionBehavior {
         this.monster = undefined;
     }
 
-    public applyConfig(_config: Record<string, unknown>): void {
+    public applyConfig(config: Record<string, unknown>): void {
+        this.config = {
+            ...this.config,
+            ...config
+        };
     }
 
-    public update(monster: Monster, delta: number): void {
-        if (this.resolved) return;
+    public update(monster: Monster): void {
+        if (!monster.isActive || this.resolved) return;
 
         if (this.cooldown > 0) {
-            this.cooldown = Math.max(0, this.cooldown - delta);
+            this.cooldown--;
         }
 
         if (
@@ -83,26 +88,28 @@ export class SpecialActionBehavior implements ISpecialActionBehavior {
             this.start(monster);
         }
 
-        if (!this.active) return;
+        if (!this.accepted) {
+            if (!this.config.duration || this.config.duration <= 0) return;
 
-        if (!this.config.duration || this.config.duration <= 0) {
-            return;
-        }
+            this.elapsed++;
 
-        this.elapsed += delta;
-
-        if (this.elapsed >= this.config.duration * 1000) {
-            this.resolve(false);
+            if (this.elapsed >= this.config.duration) {
+                this.resolve(false, true);
+            }
         }
     }
+    public accept(): void {
+        if (!this.active || this.resolved) return;
 
+        this.elapsed = 0;
+    }
     private start(monster: Monster): void {
         if (this.active || this.resolved) return;
 
         this.active = true;
         this.elapsed = 0;
 
-        let request: SpecialMinigameRequest = {
+        const request: SpecialMinigameRequest = {
             monsterId: monster.id,
             sceneId: this.config.sceneId ?? DEFAULT_SCENE_ID,
             actionId: this.config.actionId,
@@ -113,12 +120,12 @@ export class SpecialActionBehavior implements ISpecialActionBehavior {
         this.events.emit("monster:special-start", request);
     }
 
-    public resolve(success: boolean): void {
+    public resolve(success: boolean, ignored = false): void {
         if (!this.active || this.resolved) return;
 
         this.resolved = true;
         this.active = false;
-        this.cooldown = this.config.cooldownMs ?? DEFAULT_COOLDOWN_MS;
+        this.cooldown = this.config.cooldown ?? DEFAULT_COOLDOWN;
 
         if (!this.monster) {
             this.reset();
@@ -130,7 +137,7 @@ export class SpecialActionBehavior implements ISpecialActionBehavior {
         this.events.emit("monster:special-finish", {
             monsterId: this.monster.id,
             actionId: this.config.actionId,
-            result: { success },
+            result: { success, ignored },
         });
 
         this.reset();
@@ -138,6 +145,7 @@ export class SpecialActionBehavior implements ISpecialActionBehavior {
 
     private reset(): void {
         this.active = false;
+        this.accepted = false;
         this.elapsed = 0;
         this.resolved = false;
     }

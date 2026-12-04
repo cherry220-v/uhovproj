@@ -3,6 +3,7 @@ import { ITEM_ORDER, ITEM_NAMES } from "../meta/items";
 import { Energy } from "./Energy";
 import {
     ENERGY_CAMERA_DRAIN_PER_SEC,
+    ENERGY_IDLE_DRAIN_PER_SEC,
     ENERGY_MINIGAME_COST,
     ITEM_ENERGY_EFFECT,
     STARTING_BURN_COUNT,
@@ -67,6 +68,8 @@ export class Player {
             this.energy.drain(ENERGY_CAMERA_DRAIN_PER_SEC);
         if (this.isInAScene)
             this.energy.drain(ENERGY_MINIGAME_COST);
+        else
+            this.energy.drain(ENERGY_IDLE_DRAIN_PER_SEC);
     };
 
     private saveInventory = (payload: {gameOver: boolean}) => {
@@ -205,34 +208,35 @@ export class Player {
             return { ok: false, id, reason: "not_owned" };
         }
 
-        if (this.energy.isDepleted) {
+        const effect = ITEM_ENERGY_EFFECT[id] ?? 0;
+        const hasEnergyEffect = effect > 0;
+
+        if (hasEnergyEffect && this.energy.isDepleted) {
             return { ok: false, id, reason: "depleted" };
         }
 
-        const effect = ITEM_ENERGY_EFFECT[id];
-
-        if (!effect || effect <= 0) {
-            return { ok: false, id, reason: "no_effect" };
-        }
-
-        if (this.energy.isFull) {
+        if (hasEnergyEffect && this.energy.isFull) {
             return { ok: false, id, reason: "already_full" };
         }
 
-        const removed = this.removeItem(id, 1);
-
-        if (!removed) {
+        if (!this.removeItem(id, 1)) {
             return { ok: false, id, reason: "not_owned" };
         }
 
+        const energyBefore = this.energy.current;
+
         this.markItemUsed(id);
-        this.eventBus.emit("player:item-used", {itemid: id, player: this});
+
+        this.eventBus.emit("player:item-used", {
+            itemid: id,
+            player: this
+        });
 
         return {
             ok: true,
             id,
-            energyRestored: 0,
-            energyNow: this.energy.current,
+            energyRestored: this.energy.current - energyBefore,
+            energyNow: this.energy.current
         };
     }
 

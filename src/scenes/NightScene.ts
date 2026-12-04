@@ -183,6 +183,8 @@ export class NightScene extends Phaser.Scene {
         this.load.image('classroom-door', 'assets/rooms/4/layers/door.png')
         this.load.image('burn-full', 'assets/rooms/4/layers/burn-full.png')
         this.load.image('burn-crumpled', 'assets/rooms/4/layers/burn-crumpled.png')
+        this.load.image('hair-none', 'assets/rooms/4/layers/hair-none.png')
+        this.load.image('hair', 'assets/rooms/4/layers/hair.png')
         this.load.image('chalk-none', 'assets/rooms/4/layers/chalk-none.png')
         this.load.image('chalk-full', 'assets/rooms/4/layers/chalk.png')
         this.load.image('monster-full', 'assets/rooms/4/layers/monster-full.png')
@@ -275,6 +277,12 @@ export class NightScene extends Phaser.Scene {
         );
 
         this.bus.on(
+            "monster:mimic-sound",
+            (payload: {monsterId: string, soundId: string}) => {console.log(payload.soundId);this.sound.add(payload.soundId).play();},
+            this
+        );
+
+        this.bus.on(
             "monster:move-floor",
             (payload: {monster: Monster, floor: number}) => {this.sound.add(randomChoice(payload.monster.sounds!.move ?? []) ?? "").play();},
             this
@@ -290,6 +298,7 @@ export class NightScene extends Phaser.Scene {
         this.player.startNight();
 
         this.player.grantNightItem("burn", 2);
+        this.player.grantNightItem("hair", 1);
         this.player.grantNightItem("chalk", 1);
 
         this.player.grantStartingItems();
@@ -334,7 +343,8 @@ export class NightScene extends Phaser.Scene {
                 }
                 this.player.useItem("burn");
                 this.bus.emit("player:looking-end", {});
-                console.log("burn clicked");
+                if (!this.player.hasItem("burn"))
+                    this.roomView.setLayerTexture("burn", "burn-crumpled");
             }
         )
         if (!this.player.hasItem("burn"))
@@ -343,7 +353,7 @@ export class NightScene extends Phaser.Scene {
         this.roomView.addLayer(
             "chalk",
             "chalk-full",
-            { x: 513, y: 425, width: chalktexture.width * 0.33, height: chalktexture.height * 0.07 },
+            { x: 508, y: 425, width: chalktexture.width * 0.33, height: chalktexture.height * 0.07 },
             () => {
                 if (!this.player.hasItem("chalk")) {
                     this.roomView.setLayerTexture("chalk", "chalk-none");
@@ -351,6 +361,8 @@ export class NightScene extends Phaser.Scene {
                     return;
                 }
                 this.bus.emit("player:looking-end", {});
+                if (!this.player.hasItem("chalk"))
+                    this.roomView.setLayerTexture("chalk", "chalk-none");
             }
         )
         if (!this.player.hasItem("chalk"))
@@ -370,10 +382,33 @@ export class NightScene extends Phaser.Scene {
                 this.player.useItem("monster");
                 this.bus.emit("player:looking-end", {});
                 console.log("monster clicked");
+                if (!this.player.hasItem("monster"))
+                    this.roomView.setLayerTexture("monster", "monster-crumpled");
             }
         )
         if (!this.player.hasItem("monster"))
             this.roomView.setLayerTexture("monster", "monster-crumpled");
+
+        const hairtexture = this.textures.get("hair").get()
+        this.roomView.addLayer(
+            "hair",
+            "hair",
+            { x: 555, y: 421, width: hairtexture.width * 0.15, height: hairtexture.height * 0.15 },
+            () => {
+                if (!this.player.hasItem("hair")) {
+                    this.roomView.setLayerTexture("hair", "hair-none");
+                    this.bus.emit("player:looking-end", {});
+                    return;
+                }
+                this.player.useItem("hair");
+                this.bus.emit("player:looking-end", {});
+                console.log("hair clicked", this.player.inventory());
+                if (!this.player.hasItem("hair"))
+                    this.roomView.setLayerTexture("hair", "hair-none");
+            }
+        )
+        if (!this.player.hasItem("hair"))
+            this.roomView.setLayerTexture("hair", "hair-none");
 
         this.monitorCamera = this.cameras.add(0, 0, this.scale.width, this.scale.height);
         const horrifiPlugin = new HorrifiFilterPlugin(this.plugins);
@@ -517,7 +552,6 @@ export class NightScene extends Phaser.Scene {
     }
 
     private winNight(): void {
-        if (this.nightOver) return;
         this.nightOver = true;
         this.timeText.setText(`${this.nightConfig!.duration}:00`);
 

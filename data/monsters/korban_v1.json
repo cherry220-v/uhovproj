@@ -23,6 +23,7 @@
     "sounds": {
         "move": ["footsteps1", "footsteps2", "footsteps3", "footsteps4"],
         "attack": ["scream_1"],
-        "watching": ["laugh1"]
+        "watching": ["laugh1"],
+        "laugh": ["laugh2"]
     }
 }
