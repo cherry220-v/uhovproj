@@ -19,7 +19,6 @@ export function initDebugPane(scene: Phaser.Scene): Pane {
   currentPane = pane;
   pane.hidden = CFG.hidden;
 
-  // Отслеживаем, взаимодействует ли пользователь прямо сейчас с панелью
   let isInteracting = false;
 
   pane.element.addEventListener('pointerdown', (e) => {
@@ -36,7 +35,6 @@ export function initDebugPane(scene: Phaser.Scene): Pane {
     pane.hidden = CFG.hidden;
   });
 
-  // Автообновление раз в 500 мс (для isActive, intelligence, currentRoom, state и т.д.)
   scene.time.addEvent({
     delay: 500,
     loop: true,

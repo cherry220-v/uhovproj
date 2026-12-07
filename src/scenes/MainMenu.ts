@@ -100,6 +100,7 @@ export class MainMenu extends Phaser.Scene {
 
     create(): void {
         this.night5 = profile.nightsPassed >= 4;
+        console.log(this.night5)
         this.titleText =  (this.night5) ? '∞ NIGHT AT RKSI' : this.titleText;
         this.themeSound = (this.night5) ? '5night_theme' : 'theme';
         this.hoverSound = (this.night5) ? 'sfx_hover' : 'sfx_hover';
@@ -145,6 +146,7 @@ export class MainMenu extends Phaser.Scene {
         vignetteImage.setDisplaySize(width, height);
         vignetteImage.setScrollFactor(0);
         vignetteImage.setDepth(1000);
+        vignetteImage.setAlpha(this.night5 ? 0.5 : 0.7);
         const title = this.add.text(
             400,
             140,
