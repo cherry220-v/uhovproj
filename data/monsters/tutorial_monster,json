@@ -1,0 +1,13 @@
+{
+    "id": "tutorial_monster",
+    "name": "",
+
+    "startRoom": "1f.s",
+
+    "behaviors": [
+    ],
+    "deathTexts": [
+    ],
+    "sounds": {
+    }
+}

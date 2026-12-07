@@ -1,4 +1,4 @@
-import Phaser from 'phaser';
+import Phaser, { Game } from 'phaser';
 import { MenuButton } from '../ui/MenuButton';
 import { SceneKeys } from './SceneKeys';
 import { GlitchManager } from '../effects/GlitchManager';
@@ -27,6 +27,12 @@ export class MainMenu extends Phaser.Scene {
     private nextButton!: MenuButton;
     private resetText!: Phaser.GameObjects.Text;
     private resetArmed = false;
+
+    private night5 = false;
+    private titleText = "FIVE NIGHT AT RKSI"
+    private themeSound = ""
+    private hoverSound = "";
+    private clickSound = "";
 
     constructor() {
         super({ key: SceneKeys.MainMenu });
@@ -83,16 +89,24 @@ export class MainMenu extends Phaser.Scene {
         });
 
         this.load.audio('theme', ['assets/sounds/theme.ogg']);
+        this.load.audio('5night_theme', ['assets/sounds/5night_theme.ogg']);
         this.load.audio('sfx_hover', 'assets/sounds/ui_hover.wav');
         this.load.audio('sfx_click', 'assets/sounds/ui_click.wav');
+        this.load.audio('blood_click', 'assets/sounds/blood.mp3');
         this.load.image('menu-bg', 'assets/menu/menu-bg.png');
+        this.load.image('blood-vignette', 'assets/menu/vignette.png');
         this.load.video("preload-video", "assets/menu/load.mp4");
     }
 
     create(): void {
-        this.music = this.sound.get('theme');
+        this.night5 = profile.nightsPassed >= 4;
+        this.titleText =  (this.night5) ? '∞ NIGHT AT RKSI' : this.titleText;
+        this.themeSound = (this.night5) ? '5night_theme' : 'theme';
+        this.hoverSound = (this.night5) ? 'sfx_hover' : 'sfx_hover';
+        this.clickSound = (this.night5) ? 'blood_click' : 'sfx_click';
+        this.music = this.sound.get(this.themeSound);
         if (!this.music)
-            this.music = this.sound.add('theme', {
+            this.music = this.sound.add(this.themeSound, {
                 loop: true,
                 volume: 0.05
             }) as Phaser.Sound.WebAudioSound;
@@ -123,11 +137,18 @@ export class MainMenu extends Phaser.Scene {
         const camera = this.cameras.main;
         const vignette = camera.filters.internal.addVignette(0.5, 0.5, 1.1, 0.5);
         camera.filters.internal.addBlur(0, 0.4, 0.4, 1, 0xffffff, 1);
+        const { width, height } = this.scale;
+        const vignetteImage = this.add.image(width / 2, height / 2, 'blood-vignette');
+        const cmFilter = this.cameras.main.filters.internal.addColorMatrix();
 
+        cmFilter.colorMatrix.grayscale(1);
+        vignetteImage.setDisplaySize(width, height);
+        vignetteImage.setScrollFactor(0);
+        vignetteImage.setDepth(1000);
         const title = this.add.text(
             400,
             140,
-            'FIVE NIGHTS AT RKSI',
+            this.titleText,
             {
                 color: '#e8e8e8',
                 fontSize: '40px',
@@ -139,7 +160,7 @@ export class MainMenu extends Phaser.Scene {
 
         this.glitchManager.addRandomTextCorruption(
             title,
-            "FIVE NIGHTS AT RKSI",
+            this.titleText,
             3000
         );
 
@@ -184,8 +205,8 @@ export class MainMenu extends Phaser.Scene {
             fontSize: '24px',
             width: 64,
             height: 48,
-            hoverSound: 'sfx_hover',
-            clickSound: 'sfx_click',
+            hoverSound: this.hoverSound,
+            clickSound: this.clickSound,
             disableAfterClick: false,
             onClick: () => this.shiftNight(-1)
         });
@@ -203,8 +224,8 @@ export class MainMenu extends Phaser.Scene {
             fontSize: '24px',
             width: 64,
             height: 48,
-            hoverSound: 'sfx_hover',
-            clickSound: 'sfx_click',
+            hoverSound: this.hoverSound,
+            clickSound: this.clickSound,
             disableAfterClick: false,
             onClick: () => {
                 if (profile.isNightUnlocked(this.selectedNight + 1)) {
@@ -224,8 +245,8 @@ export class MainMenu extends Phaser.Scene {
             backgroundColor: 0x333333,
             width: 280,
             height: 64,
-            hoverSound: 'sfx_hover',
-            clickSound: 'sfx_click',
+            hoverSound: this.hoverSound,
+            clickSound: this.clickSound,
             fadeOutMs: SCREEN_FADE_OUT_MS,
             onFadeStart: () => this.fadeOutMusic(),
             onClick: () => {
@@ -259,10 +280,26 @@ export class MainMenu extends Phaser.Scene {
             backgroundColor: 0x333333,
             width: 280,
             height: 64,
-            hoverSound: 'sfx_hover',
-            clickSound: 'sfx_click',
+            hoverSound: this.hoverSound,
+            clickSound: this.clickSound,
             fadeOutMs: SCREEN_FADE_OUT_MS,
             onClick: () => this.scene.start(SceneKeys.ShopScene)
+        });
+
+        new MenuButton({
+            scene: this,
+            x: 100,
+            y: 480,
+            label: 'Сбросить прогресс',
+            fontSize: '10px',
+            textColor: '#ffffff',
+            backgroundColor: 0x333333,
+            width: 120,
+            height: 44,
+            hoverSound: this.hoverSound,
+            clickSound: this.clickSound,
+            fadeOutMs: SCREEN_FADE_OUT_MS,
+            onClick: () => this.resetProgress()
         });
     }
 
@@ -274,7 +311,11 @@ export class MainMenu extends Phaser.Scene {
         this.selectedNight = nextNight;
         this.updateMenuUi();
     }
+    private resetProgress(): void {
+        profile.reset();
 
+        this.scene.restart();
+    }
     private updateMenuUi(): void {
         const maxNight = profile.nightsPassed + 1;
 

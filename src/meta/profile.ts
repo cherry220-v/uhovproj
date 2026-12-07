@@ -86,3 +86,4 @@ class Profile {
 export const profile = new Profile();
 profile.reset();
 profile.money = 9999;
+profile.completeNight(4);

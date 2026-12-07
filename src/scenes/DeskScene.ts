@@ -29,20 +29,24 @@ export class DeskScene extends Phaser.Scene {
         this.sound.add(payload.soundId).play();
     };
 
-    private onMonsterAttack = (request: {
-        monster: Monster;
-        deathText: string;
-    }) => {
-        this.jumpscare.play(
-            "monster_" + request.monster.id,
-            randomChoice(request.monster.sounds!.attack ?? [])
-        );
-
+    private onMonsterAttack = (request: { monster: Monster, deathText: string }) => {
+        const sound = Phaser.Utils.Array.GetRandom(request.monster.sounds!.attack ?? [])
         GameSystems.getInstance().nightManager.gameOver = true;
+        if (sound) {
+            const attackSound = this.sound.add(sound);
 
-        this.time.delayedCall(1600, () => {
-            this.endGame(request);
-        });
+            attackSound.once(
+                Phaser.Sound.Events.COMPLETE,
+                () => this.endGame(request)
+            );
+
+            attackSound.play();
+        } else {
+            this.time.delayedCall(2000, () => {
+                this.endGame(request);
+            });
+        }
+        this.jumpscare.play("monster_" + request.monster.id, sound);
     };
 
     constructor() {

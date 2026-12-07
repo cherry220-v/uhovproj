@@ -11,6 +11,8 @@ import { ItemDodgeAttackBehavior } from "./attack/ItemDodgeAttack";
 import { RandomBehavior } from "./special/RandomBehavior";
 import { SoundBehavior } from "./special/SoundBehavior";
 import { ChalkStealBehavior } from "./special/ChalkStealBehavior";
+import { TutorialBehavior } from "./special/TutorialBehavior";
+import { TutorialControllerBehavior } from "./special/TutorialControllerBehavior";
 
 BehaviorRegistry.register(
     DefaultMovingBehavior.meta,
@@ -65,4 +67,14 @@ BehaviorRegistry.register(
 BehaviorRegistry.register(
     ChalkStealBehavior.meta,
     ChalkStealBehavior
+);
+
+BehaviorRegistry.register(
+    TutorialBehavior.meta,
+    TutorialBehavior
+);
+
+BehaviorRegistry.register(
+    TutorialControllerBehavior.meta,
+    TutorialControllerBehavior
 );

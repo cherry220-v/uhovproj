@@ -1,5 +1,3 @@
-import Phaser from "phaser";
-
 export class JumpscareManager {
     private scene: Phaser.Scene;
     private active = false;
@@ -10,40 +8,38 @@ export class JumpscareManager {
 
     public play(texture: string, sound?: string): void {
         if (this.active) return;
-        this.active = true;
 
-        const { width, height } = this.scene.scale;
+        console.log(this.scene, texture, sound);
 
-        const image = this.scene.add.image(
-            width / 2,
-            height / 2,
-            texture
-        );
+        const scene = this.scene;
 
-        image.setDepth(10000);
-        image.setScrollFactor(0);
-        image.setDisplaySize(width, height);
-        image.setAlpha(0);
-        image.setScale(0.7);
-
-        if (sound) {
-            this.scene.sound.play(sound);
+        if (!scene.sys.isActive() || !scene.cameras.main) {
+            console.warn("Scene is not ready for jumpscare:", scene.scene.key);
+            return;
         }
 
-        this.scene.cameras.main.shake(1200, 0.025);
+        this.active = true;
 
-        this.scene.tweens.add({
+        const { width, height } = scene.scale;
+
+        const image = scene.add.image(width / 2, height / 2, texture);
+
+        image
+            .setDepth(10000)
+            .setScrollFactor(0)
+            .setDisplaySize(width, height)
+            .setAlpha(0)
+            .setScale(0.7);
+
+        if (sound) scene.sound.play(sound);
+
+        scene.cameras.main.shake(1200, 0.025);
+
+        scene.tweens.add({
             targets: image,
             alpha: 1,
-            scale: 1.15,
-            duration: 100,
-            ease: "Cubic.easeOut",
-            onComplete: () => {
-                this.scene.time.delayedCall(1200, () => {
-                    image.destroy();
-                    this.active = false;
-                });
-            }
+            scale: 1,
+            duration: 300
         });
     }
 }

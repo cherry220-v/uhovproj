@@ -14,7 +14,8 @@
   "dependencies": {
     "fs": "^0.0.1-security",
     "phaser": "^4.2.1",
-    "phaser4-rex-plugins": "^4.2.0"
+    "phaser4-rex-plugins": "^4.2.0",
+    "tweakpane": "^4.0.5"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.13.0",

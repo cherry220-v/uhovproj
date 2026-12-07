@@ -62,6 +62,6 @@
     "sounds": {
         "move": ["footsteps1", "footsteps2", "footsteps3", "footsteps4"],
         "attack": ["manakova_scream", "manakova_laugh2"],
-        "laugh": ["laugh2", "manakova_laugh", "manakova_laugh2"]
+        "laugh": ["laugh2", "manakova_laugh", "manakova_laugh2", "manakova_laugh3", "manakova_laugh4"]
     }
 }

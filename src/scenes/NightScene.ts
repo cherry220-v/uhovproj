@@ -26,6 +26,8 @@ import "../ai/behaviors/RegisterBehaviors";
 import { JumpscareManager } from '../engine/JumpscareManager';
 import { GameSystems } from '../engine/GameSystems';
 import { randomChoice } from '../engine/utils';
+import { initDebugPane } from '../tweaks/main';
+import { CFG } from '../tweaks/config';
 
 const ROOM_SIZE = { width: 1600, height: 702 };
 
@@ -85,11 +87,23 @@ export class NightScene extends Phaser.Scene {
     private onMonsterAttack = (request: { monster: Monster, deathText: string }) => {
         if (this.nightManager.gameOver) return;
         this.roomView.disableHotkeys();
-        this.jumpscare.play("monster_" + request.monster.id, Phaser.Utils.Array.GetRandom(request.monster.sounds!.attack ?? []));
         this.nightManager.gameOver = true;
-        this.time.delayedCall(1600, () => {
-            this.endGame(request);
-        });
+        const sound = Phaser.Utils.Array.GetRandom(request.monster.sounds!.attack ?? [])
+        if (sound) {
+            const attackSound = this.sound.add(sound);
+
+            attackSound.once(
+                Phaser.Sound.Events.COMPLETE,
+                () => this.endGame(request)
+            );
+
+            attackSound.play();
+        } else {
+            this.time.delayedCall(2000, () => {
+                this.endGame(request);
+            });
+        }
+        this.jumpscare.play("monster_" + request.monster.id, sound);
     };
 
     constructor() {
@@ -145,7 +159,8 @@ export class NightScene extends Phaser.Scene {
             this
         );
         this.sub();
-
+        CFG.monsters = this.monsterManager.getAll(); 
+        initDebugPane(this);
         this.player.startNight();
 
         this.player.grantNightItem("burn", 2);

@@ -3,6 +3,7 @@ import { getLayerAssets } from "../SpotsScene";
 import { floorTextureKey } from "../ui/FloorMapUI";
 import { floorMap } from "./Cameras";
 import { GameSystems } from "../engine/GameSystems";
+import { MonsterConfig } from "../ai/MonsterFactory";
 
 export class PreloadScene extends Phaser.Scene {
     private video!: Phaser.GameObjects.Video;
@@ -11,13 +12,18 @@ export class PreloadScene extends Phaser.Scene {
     private progressBar!: Phaser.GameObjects.Graphics;
     private progressBox!: Phaser.GameObjects.Graphics;
 
+    private night!: number;
+    private monsters!: MonsterConfig[];
+    
+
     constructor() {
         super('PreloadScene');
     }
 
+    init(data: { night?: number, monsters: MonsterConfig[] }) {this.night = data.night ?? 1; this.monsters = data.monsters}
+
     preload() {
-        this.video = this.add.video(640, 360);
-        this.video.loadURL('assets/menu/load.mp4', true);
+        this.load.video('preload-video', 'assets/menu/load.mp4');
 
         this.loadProgressUi();
         this.queueAssets();
@@ -101,7 +107,7 @@ export class PreloadScene extends Phaser.Scene {
         this.load.audio("sfx_click", "assets/sounds/ui_click.wav");
 
         const soundFiles = import.meta.glob(
-            "../../public/assets/sounds/*.{mp3,wav,ogg}"
+            "../../public/assets/sounds/*.{mp3,wav,ogg,m4a}"
         );
 
         for (const path of Object.keys(soundFiles)) {
@@ -126,7 +132,8 @@ export class PreloadScene extends Phaser.Scene {
 
         console.info("Loaded " + fmf + " textures");
 
-        const activeFloors = GameSystems.getInstance().floorManager.getActiveFloors();
+        const floorManager = GameSystems.getInstance().floorManager;
+        const activeFloors = floorManager.getActiveFloors();
 
         console.log("Active floors:", activeFloors);
 
@@ -134,7 +141,7 @@ export class PreloadScene extends Phaser.Scene {
 
         let rt = 0;
 
-        activeFloors.forEach(floor => {
+        floorManager.getAll().forEach(floor => {
             const cameras = floorMap[floor.id]?.cameras ?? [];
 
             for (const cameraId of cameras) {
@@ -183,6 +190,7 @@ export class PreloadScene extends Phaser.Scene {
 create(): void {
     const { width, height } = this.scale.gameSize;
 
+    this.video = this.add.video(640, 360, "preload-video");
     this.video
         .setOrigin(0.5)
         .setPosition(width / 2, height / 2);
@@ -194,10 +202,9 @@ create(): void {
 
     this.video.setScale(scale);
     this.video.play(false);
-
     this.video.once("complete", () => {
-        this.scene.start("NightScene");
+        console.log("starting");
+        this.scene.start("NightScene", {night: this.night, monsters: this.monsters});
     });
-
 }
 }

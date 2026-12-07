@@ -55,7 +55,7 @@ export class SpecialMimicBehavior implements IBehavior {
             return;
         }
 
-        const m = randomChoice(this.config.monsterIds) ?? "korban_v1";
+        const m = randomChoice(this.config.monsterIds) ?? "manakova";
         const monsterManager = GameSystems.getInstance().monsterManager;
         const sounds = monsterManager.getById(m)?.sounds;
         const sType = randomChoice([1, 2, 3]);

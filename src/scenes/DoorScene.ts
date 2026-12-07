@@ -24,13 +24,24 @@ export class DoorScene extends Scene {
     private onMonsterMimic = (payload: {monsterId: string, soundId: string}) => {console.log(payload.soundId);this.sound.add(payload.soundId).play();}
 
     private onMonsterAttack = (request: { monster: Monster, deathText: string }) => {
-        this.jumpscare.play("monster_" + request.monster.id, randomChoice(request.monster.sounds!.attack ?? []));
+        const sound = Phaser.Utils.Array.GetRandom(request.monster.sounds!.attack ?? [])
         GameSystems.getInstance().nightManager.gameOver = true;
-        this.time.delayedCall(1600, () => {
-            this.endGame(request);
-        });
-    };
+        if (sound) {
+            const attackSound = this.sound.add(sound);
 
+            attackSound.once(
+                Phaser.Sound.Events.COMPLETE,
+                () => this.endGame(request)
+            );
+
+            attackSound.play();
+        } else {
+            this.time.delayedCall(2000, () => {
+                this.endGame(request);
+            });
+        }
+        this.jumpscare.play("monster_" + request.monster.id, sound);
+    };
     constructor() {
         super({ key: "DoorScene" });
     }
@@ -53,12 +64,13 @@ export class DoorScene extends Scene {
         this.load.image("door-open-b", "assets/rooms/4/door-open-b.png");
         this.load.image("door-close", "assets/rooms/4/door-close.jpg");
         this.load.audio("door_close", "assets/sounds/door_close.mp3");
-        this.load.audio("monster-placeholder", "assets/monsters/stub.png");
+        this.load.image("monster-placeholder", "assets/monsters/stub.png");
     }
 
     public create(): void {
         const source = this.textures.get("door-open-b").getSourceImage() as HTMLImageElement;
-
+        this.isAnimating = false;
+        this.isDoorClosed = false;
         const scale = this.scale.width / source.width;
 
         const x = 0;
@@ -191,6 +203,7 @@ private positionMonster(): void {
         this.input.keyboard?.off("keydown-E", this.closeScene, this);
 
         this.eventsBus.off("monster:attack-try", this.onAttackTry, this);
+        this.eventsBus.off("monster:attack", this.onMonsterAttack, this);
         this.eventsBus.off(
             "monster:laugh",
             this.onMonsterLaugh,
@@ -203,10 +216,15 @@ private positionMonster(): void {
             this
         );
 
+        this.isAnimating = false;
+        this.isDoorClosed = false;
+        this.isAttackActive = false;
+        this.attackedMonsterId = undefined;
+
         this.eventsBus.emit("player:looking-end", {});
 
-        this.scene.stop();
         this.scene.resume("NightScene");
         this.eventsBus.emit("player:move", {sceneId: "NightScene"});
+        this.scene.stop();
     }
 }
