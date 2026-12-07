@@ -1,3 +1,5 @@
+export const SPOTS_TEST_ENABLED = true;
+
 export const ENERGY_MAX = 50;
 
 export const ENERGY_IDLE_DRAIN_PER_SEC = 0.25;

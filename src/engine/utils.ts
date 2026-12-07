@@ -21,6 +21,6 @@ export function moneyWord(n: number): string {
 export interface SPos {
   x: number,
   y: number,
-  width: number,
-  height: number
+  width?: number,
+  height?: number
 };

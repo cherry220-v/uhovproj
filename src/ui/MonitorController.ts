@@ -1,15 +1,13 @@
-import Phaser, { Game } from 'phaser';
+import Phaser from 'phaser';
 import { GlitchManager } from '../effects/GlitchManager';
 import { FloorMapUI } from './FloorMapUI';
 import HorrifiFilter from 'phaser4-rex-plugins/plugins/shaders/horrifi/HorrifiFilter';
-// import { floorMap, getCameraName, getRoomIdFromCamera, getNextCamera, cameraDataMap } from '../scenes/Cameras';
 import { DEPTH } from '../rendering/depth';
 import { SpecialMinigameRequest } from '../ai/behaviors/special/SpecialActionBehavior';
 import { IEventEmitter } from '../engine/events';
 import { MenuButton } from './MenuButton';
 import { FloorManager } from '../engine/FloorManager';
 import { MonsterManager } from '../ai/MonsterManager';
-// import { getLayersConfig, getSpotPosition } from '../rendering/CameraLayers';
 import { HorrifiController } from 'phaser4-rex-plugins/plugins/horrififilter';
 import { RoomGraph } from '../engine/RoomConfig';
 import { GameSystems } from '../engine/GameSystems';

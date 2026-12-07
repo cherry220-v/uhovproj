@@ -22,6 +22,12 @@ export interface CameraConfig {
     spots: Record<string, SPos>;
 }
 
+export interface LayerAsset {
+    key: string;
+    floor: number;
+    file: string;
+}
+
 type JsonLoader<T> = () => Promise<T>;
 
 const floorModules = import.meta.glob<FloorConfig>(
@@ -223,6 +229,26 @@ export class RoomGraph {
 
         const step = prev ? -1 : 1;
         return cameras[(i + step + cameras.length) % cameras.length];
+    }
+    
+    public getLayerAssets(): LayerAsset[] {
+        this.assertInitialized();
+        const assets: LayerAsset[] = [];
+
+        for (const [cameraId, camera] of this.cameras.entries()) {
+            const floor = Number(cameraId.match(/^(\d+)f/)?.[1]);
+            if (!floor) continue;
+
+            for (const key of Object.keys(camera.layers ?? {})) {
+                assets.push({
+                    key,
+                    floor,
+                    file: key
+                });
+            }
+        }
+
+        return assets;
     }
 
     private assertInitialized(): void {
