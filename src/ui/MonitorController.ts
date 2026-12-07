@@ -1,16 +1,19 @@
-import Phaser from 'phaser';
+import Phaser, { Game } from 'phaser';
 import { GlitchManager } from '../effects/GlitchManager';
 import { FloorMapUI } from './FloorMapUI';
 import HorrifiFilter from 'phaser4-rex-plugins/plugins/shaders/horrifi/HorrifiFilter';
-import { floorMap, getCameraName, getRoomIdFromCamera, getNextCamera, cameraDataMap } from '../scenes/Cameras';
+// import { floorMap, getCameraName, getRoomIdFromCamera, getNextCamera, cameraDataMap } from '../scenes/Cameras';
 import { DEPTH } from '../rendering/depth';
 import { SpecialMinigameRequest } from '../ai/behaviors/special/SpecialActionBehavior';
 import { IEventEmitter } from '../engine/events';
 import { MenuButton } from './MenuButton';
 import { FloorManager } from '../engine/FloorManager';
 import { MonsterManager } from '../ai/MonsterManager';
-import { getLayersConfig, getSpotPosition } from '../rendering/CameraLayers';
+// import { getLayersConfig, getSpotPosition } from '../rendering/CameraLayers';
 import { HorrifiController } from 'phaser4-rex-plugins/plugins/horrififilter';
+import { RoomGraph } from '../engine/RoomConfig';
+import { GameSystems } from '../engine/GameSystems';
+import { randomChoice } from '../engine/utils';
 
 const MONITOR_FADE_MS = 130;
 
@@ -30,9 +33,11 @@ const MONSTER_WIDTH_RATIO = 0.1;
 const MONSTER_HEIGHT_RATIO = 0.68;
 
 export class MonitorController extends Phaser.GameObjects.Container {
+    private static activeMCamera = "";
     private glitchManager!: GlitchManager;
     private events!: IEventEmitter;
 
+    private roomGraph!: RoomGraph;
     private floorManager!: FloorManager;
     public floorMap!: FloorMapUI;
     private monitorCamera!: Phaser.Cameras.Scene2D.Camera;
@@ -66,7 +71,7 @@ export class MonitorController extends Phaser.GameObjects.Container {
         this.toggleMonitor();
     };
 
-    private activeCamera: string = floorMap[1]?.cameras[0] ?? "1f.1s.1";
+    private activeCamera!: string;
 
     private monitorOpen = false;
     private flashlightUsing = false;
@@ -94,6 +99,12 @@ export class MonitorController extends Phaser.GameObjects.Container {
         this.events = options.events;
         this.monitorCamera = options.camera;
         this.monsters = options.monsters;
+        this.roomGraph = GameSystems.getInstance().roomGraph;
+        if (!MonitorController.activeMCamera) {
+            this.activeCamera = randomChoice(this.roomGraph.getFloorCameras(1))!.id;
+            MonitorController.activeMCamera = this.activeCamera;
+        }
+        else this.activeCamera = MonitorController.activeMCamera;
 
         this.cameraSound = this.scene.sound.add("camera_ambient", {loop: true});
 
@@ -231,7 +242,7 @@ export class MonitorController extends Phaser.GameObjects.Container {
         }
 
         const isCorrectRoom =
-            getRoomIdFromCamera(this.activeCamera) ===
+            this.roomGraph.getCameraIdRoom(this.activeCamera) ===
             this.pendingRequest.roomId;
 
         this.acceptButton?.setVisible(isCorrectRoom);
@@ -401,12 +412,12 @@ export class MonitorController extends Phaser.GameObjects.Container {
             : 0;
 
         for (const [cameraId, overlays] of this.overlaySprites) {
-            const cameraInfo = cameraDataMap[this.activeCamera];
+            const cameraInfo = this.roomGraph.getCamera(this.activeCamera);
             let isActive =
                 this.monitorOpen &&
                 transform !== null &&
                 cameraId === this.activeCamera;
-            if (!cameraInfo?.active) isActive = false;
+            if (!this.roomGraph.getCameraActive(this.activeCamera)) isActive = false;
 
             for (const overlay of overlays) {
                 overlay.setVisible(isActive);
@@ -424,7 +435,7 @@ export class MonitorController extends Phaser.GameObjects.Container {
 
     private syncMonsters(): void {
         const transform = this.getCoverTransform();
-        const roomId = getRoomIdFromCamera(this.activeCamera);
+        const roomId = this.roomGraph.getCameraIdRoom(this.activeCamera);
         const shown = new Set<string>();
 
         if (this.monitorOpen && transform) {
@@ -436,19 +447,22 @@ export class MonitorController extends Phaser.GameObjects.Container {
 
                 if (!sprite) continue;
 
-                const spot = getSpotPosition(this.activeCamera, monster.spot);
+                const spot = this.roomGraph.getSpot(this.activeCamera, monster.spot ?? "center");
 
                 if (!spot) continue;
 
                 const size = Math.round(
                     transform.sourceHeight *
                     MONSTER_HEIGHT_RATIO *
-                    transform.cover
+                    transform.cover *
+                    (spot.height ?? 1)
                 );
+
                 const sizeW = Math.round(
                     transform.sourceWidth *
                     MONSTER_WIDTH_RATIO *
-                    transform.cover
+                    transform.cover *
+                    (spot.width ?? 1)
                 );
 
                 sprite
@@ -506,7 +520,7 @@ export class MonitorController extends Phaser.GameObjects.Container {
             return cached;
         }
 
-        const config = getLayersConfig(cameraId);
+        const config = this.roomGraph.getCamera(cameraId)?.layers;
         const sprites: Phaser.GameObjects.Image[] = [];
 
         for (const [key, layer] of Object.entries(config?.layers ?? {})) {
@@ -530,13 +544,9 @@ export class MonitorController extends Phaser.GameObjects.Container {
 
     private onFloorChanged(): void {
         const floor = this.floorMap.getFloor();
-        const cameras = floorMap[floor]?.cameras ?? [];
-
-        if (cameras.length > 0) {
-            const withTexture = cameras.find(id => this.scene.textures.exists(id));
-
-            this.activeCamera = withTexture ?? cameras[0];
-        }
+        const camera = this.roomGraph.getNextCamera(floor, this.activeCamera, this.floorManager);
+        this.activeCamera = camera;
+        MonitorController.activeMCamera = this.activeCamera;
 
         this.updateCameraView();
         this.updateMinigameButton();
@@ -544,28 +554,29 @@ export class MonitorController extends Phaser.GameObjects.Container {
 
     private changeCamera(prev = false): void {
         const floor = this.floorMap.getFloor();
-        const cameras = floorMap[floor]?.cameras ?? [];
+        const cameras = this.roomGraph.getFloorCameras(floor) ?? [];
 
         if (cameras.length > 0) {
-            let nextId = getNextCamera(floor, this.activeCamera, this.floorManager, prev);
+            let nextId = this.roomGraph.getNextCamera(floor, this.activeCamera, this.floorManager, prev);
 
             for (let i = 0; i < cameras.length; i++) {
                 if (this.scene.textures.exists(nextId)) break;
 
-                nextId = getNextCamera(floor, nextId, this.floorManager, prev);
+                nextId = this.roomGraph.getNextCamera(floor, nextId, this.floorManager, prev);
             }
 
             this.activeCamera = nextId;
+            MonitorController.activeMCamera = this.activeCamera;
         }
 
         this.updateCameraView();
     }
 
     private updateCameraView(): void {
-        const cameraInfo = cameraDataMap[this.activeCamera];
+        const cameraInfo = this.roomGraph.getCamera(this.activeCamera);
 
         let hasSignal = this.scene.textures.exists(this.activeCamera);
-        if (!cameraInfo?.active) hasSignal = false;
+        if (!this.roomGraph.getCameraActive(this.activeCamera)) hasSignal = false;
 
         this.noSignalBg.setVisible(!hasSignal && this.monitorOpen);
 
@@ -574,7 +585,7 @@ export class MonitorController extends Phaser.GameObjects.Container {
             this.fitCameraImage();
             this.cameraImage.setVisible(this.monitorOpen);
 
-            this.viewText.setText(`вид: ${getCameraName(this.activeCamera)}`);
+            this.viewText.setText(`вид: ${this.roomGraph.getRoom(this.roomGraph.getCameraIdRoom(this.activeCamera)!)!.name ?? this.activeCamera}`);
         } else {
             this.cameraImage.setVisible(false);
             this.overlaySprites.forEach((element: Phaser.GameObjects.Image[]) => {
@@ -586,7 +597,7 @@ export class MonitorController extends Phaser.GameObjects.Container {
             this.monsterSprites.forEach((element: Phaser.GameObjects.Image) => {
                 element.setVisible(false);
             });
-            this.viewText.setText(`${getCameraName(this.activeCamera)} — нет сигнала`);
+            this.viewText.setText(`${this.roomGraph.getRoom(this.roomGraph.getCameraIdRoom(this.activeCamera)!)!.name ?? this.activeCamera} — нет сигнала`);
         }
     }
 }

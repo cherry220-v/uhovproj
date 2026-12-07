@@ -3,6 +3,7 @@ import type { MonsterManager } from "../ai/MonsterManager";
 import { Monster } from "../ai/Monster";
 import { IEventEmitter } from "../engine/events";
 import { Player } from "../engine/Player";
+import { GameSystems } from "../engine/GameSystems";
 
 export interface NightManagerOptions {
     monsters: MonsterManager;
@@ -103,7 +104,7 @@ export class NightManager {
     }
 
     public tick(): void {
-        if (!this.running) return;
+        if (!this.running || GameSystems.getInstance().paused) return;
 
         this.minute++;
 
@@ -115,7 +116,6 @@ export class NightManager {
         this.events.emit("night:tick", {
             time: `${this.currentHour}:${String(this.minute).padStart(2, "0")}`,
         });
-
 
     }
 

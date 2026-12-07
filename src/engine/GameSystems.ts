@@ -6,10 +6,13 @@ import { IEventEmitter } from "./events";
 import { FloorManager } from "./FloorManager";
 import { JumpscareManager } from "./JumpscareManager";
 import { Player } from "./Player";
+import { RoomGraph } from "./RoomConfig";
 
 export class GameSystems {
     private static instance: GameSystems;
+    private _paused = false;
 
+    public roomGraph!: RoomGraph;
     public eventsBus!: IEventEmitter;
     public monsterManager!: MonsterManager;
     public nightManager!: NightManager;
@@ -21,12 +24,20 @@ export class GameSystems {
     public readyPromise!: Promise<void>;
     public resolveReady!: () => void;
 
+    get paused() {return this._paused;}
+
     public constructor() {
         this.readyPromise = new Promise(resolve => {
             this.resolveReady = resolve;
         });
     }
+    public pause(): void {
+        this._paused = true;
+    }
 
+    public resume(): void {
+        this._paused = false;
+    }
     public static getInstance(): GameSystems {
         if (!this.instance) {
             this.instance = new GameSystems();

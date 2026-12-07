@@ -16,6 +16,7 @@ export class FloorMovingBehavior implements IBehavior {
     };
 
     public readonly meta = FloorMovingBehavior.meta;
+    private readonly graph: RoomGraph;
 
     private readonly eventsBus: IEventEmitter;
 
@@ -28,6 +29,7 @@ export class FloorMovingBehavior implements IBehavior {
     ) {
         this.maxFloor = config.floor;
         this.eventsBus = context.events;
+        this.graph = context.graph;
     }
 
     public applyConfig(config: Record<string, unknown>): void {
@@ -54,6 +56,8 @@ export class FloorMovingBehavior implements IBehavior {
             return;
         }
         monster.currentRoom = `${currentFloor + 1}${monster.currentRoom.slice(1)}`;
+        monster.camera = randomChoice(this.graph.getRoomCameras(monster.currentRoom));
+        monster.spot = this.graph.getRandomSpot(monster.camera);
         this.eventsBus.emit("monster:move-floor", {monster: monster, floor: currentFloor + 1});
         if (Math.random() > 0.6)
             this.eventsBus.emit("monster:laugh", {sound: randomChoice(monster.sounds!.laugh ?? []) ?? "laugh1"});

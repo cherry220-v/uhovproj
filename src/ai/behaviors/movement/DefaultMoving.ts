@@ -510,7 +510,8 @@ private selectDestination(room: RoomConfig): string | null {
 
     private finishReturning(monster: Monster): void {
         monster.currentRoom = monster.startRoom;
-        monster.spot = this.pickSpot(monster.startRoom);
+        monster.camera = this.pickCamera(monster.currentRoom);
+        monster.spot = this.pickSpot(monster.camera);
 
         monster.quickTarget = null;
 
@@ -524,15 +525,12 @@ private selectDestination(room: RoomConfig): string | null {
         monster.state = "idle";
     }
 
-    private pickSpot(roomId: string): string | null {
-        const room = this.graph.getRoom(roomId);
-        const spots = room?.spots ?? [];
+    private pickCamera(roomId: string): string | null {
+        return randomChoice(this.graph.getRoomCameras(roomId));
+    }
 
-        if (spots.length === 0) {
-            return null;
-        }
-
-        return this.randomItem(spots.map(spot => spot.id));
+    private pickSpot(cameraId: string): string | null {
+        return this.graph.getRandomSpot(cameraId);
     }
 
     private randomRest(): number {

@@ -3,18 +3,13 @@ import { RoomView } from '../rendering/RoomView';
 import { DEPTH } from '../rendering/depth';
 import type { IEventEmitter } from '../engine/events';
 import { SceneKeys } from './SceneKeys';
-import { FloorMapUI, floorTextureKey } from '../ui/FloorMapUI';
-import { profile, moneyWord } from '../meta/profile';
-import { ITEM_NAMES, ITEM_ORDER } from '../meta/items';
+import { FloorMapUI } from '../ui/FloorMapUI';
+import { profile } from '../meta/profile';
 
-import { floorMap, initializeRoomData } from './Cameras'
 import { MonitorController } from '../ui/MonitorController';
 import { MinigameManager } from '../ai/behaviors/special/MinigameManager';
 import { MonsterManager } from '../ai/MonsterManager';
-import { MonsterRegistry } from '../ai/MonsterRegistry';
-import { MonsterConfig, MonsterFactory } from '../ai/MonsterFactory';
-import { buildRoomGraph } from '../engine/RoomRegistry';
-import { getLayerAssets } from '../rendering/CameraLayers';
+import { MonsterConfig } from '../ai/MonsterFactory';
 import { SpecialMinigameRequest } from '../ai/behaviors/special/SpecialActionBehavior';
 import { NightManager } from '../systems/NightManager';
 import { NightConfig, NightRegistry } from '../systems/NightRegistry';
@@ -25,32 +20,11 @@ import { Player } from '../engine/Player';
 import "../ai/behaviors/RegisterBehaviors";
 import { JumpscareManager } from '../engine/JumpscareManager';
 import { GameSystems } from '../engine/GameSystems';
-import { randomChoice } from '../engine/utils';
+import { moneyWord, randomChoice } from '../engine/utils';
 import { initDebugPane } from '../tweaks/main';
 import { CFG } from '../tweaks/config';
 
 const ROOM_SIZE = { width: 1600, height: 702 };
-
-const VIEW_TARGETS = {
-    default: { fx: 0.45, fy: 0.5, zoom: 1 },
-    computer: { fx: 0.46, fy: 0.62, zoom: 1.8 },
-    board: { fx: 0.27, fy: 0.3, zoom: 1.3 },
-    door: { fx: 0.74, fy: 0.38, zoom: 1.4 }
-} as const;
-
-const NIGHT_HOUR_MS = 60_000;
-const NIGHT_END_MS = 6 * NIGHT_HOUR_MS;
-const DEV_MODE = true;
-
-const PAN_MS = 450;
-
-function formatNightClock(elapsedMs: number): string {
-    const totalMinutes = Math.floor(elapsedMs / 1000);
-    const hour = Math.floor(totalMinutes / 60);
-    const minute = Math.min(59, totalMinutes % 60);
-    const hh = hour === 0 ? '12' : String(hour);
-    return `${hh}:${String(minute).padStart(2, '0')}`;
-}
 
 export class NightScene extends Phaser.Scene {
     private bus!: IEventEmitter;
@@ -387,10 +361,8 @@ export class NightScene extends Phaser.Scene {
             .setScrollFactor(0)
             .setDepth(DEPTH.UI);
 
-        const lines: string[] = [`Монеты: ${profile.money}`];
-        const items = ITEM_ORDER.filter(id => profile.itemCount(id) > 0).map(
-            id => `${ITEM_NAMES[id] ?? id} ×${profile.itemCount(id)}`
-        );
+        const lines: string[] = [`Монеты: ${this.player.coins}`];
+        const items = this.player.inventory();
         lines.push(items.length > 0 ? items.join(' · ') : 'Инвентарь пуст');
         this.lootText.setText(lines.join('\n'));
     }

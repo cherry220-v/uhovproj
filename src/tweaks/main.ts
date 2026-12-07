@@ -1,148 +1,227 @@
-import { Pane, FolderApi } from 'tweakpane';
-import { CFG } from './config';
-import { DeskManager } from '../engine/DeskManager'; // <-- поправь путь под свой проект
-import { GameSystems } from '../engine/GameSystems';
 
-let currentPane: Pane | null = null;
-let monsterFolder: FolderApi | null = null;
+// import { Pane, FolderApi } from 'tweakpane';
+// import { CFG } from './config';
+// import { GameSystems } from '../engine/GameSystems';
+// import { RoomGraph } from '../engine/RoomConfig';
 
-export function initDebugPane(scene: Phaser.Scene): Pane {
-  if (currentPane) {
-    currentPane.dispose();
-    currentPane = null;
-    monsterFolder = null;
-  }
+// let currentPane: Pane | null = null;
+// let monsterFolder: FolderApi | null = null;
 
-  CFG.disableDesk = false;
+// function getRoomGraph(): RoomGraph {
+//     return GameSystems.getInstance().roomGraph;
+// }
 
-  const pane = new Pane({ title: 'DEBUG // NIGHT SCENE' });
-  currentPane = pane;
-  pane.hidden = CFG.hidden;
+// function getCameraOptions(): Record<string, string> {
+//     const options: Record<string, string> = {};
+//     const graph = getRoomGraph();
 
-  let isInteracting = false;
+//     for (const config of graph.getCameras()!) {
+//         const room = graph.getRoom(graph.getCameraIdRoom(config.id)!)!;
+//         options[`${room.name} (${config.id})`] = config.id;
+//     }
 
-  pane.element.addEventListener('pointerdown', (e) => {
-    e.stopPropagation();
-    isInteracting = true;
-  });
+//     return options;
+// }
 
-  window.addEventListener('pointerup', () => {
-    isInteracting = false;
-  });
+// function getSpotOptions(cameraId: string): Record<string, string> {
+//     const spots = getRoomGraph().getSpots(cameraId);
+//     const options: Record<string, string> = {};
 
-  scene.input.keyboard?.on('keydown-BACKQUOTE', () => {
-    CFG.hidden = !CFG.hidden;
-    pane.hidden = CFG.hidden;
-  });
+//     for (const spotId of Object.keys(spots)) {
+//         options[spotId] = spotId;
+//     }
 
-  scene.time.addEvent({
-    delay: 500,
-    loop: true,
-    callback: () => {
-      if (
-        !pane.hidden &&
-        !isInteracting &&
-        !pane.element.contains(document.activeElement)
-      ) {
-        pane.refresh();
-      }
-    },
-  });
+//     return options;
+// }
 
-  pane
-    .addBinding(CFG, 'disableDesk', { label: 'disableDesk' })
-    .on('change', () => {
-        CFG.disableDesk = true;
-    });
+// export function initDebugPane(scene: Phaser.Scene): Pane {
+//     if (currentPane) {
+//         currentPane.dispose();
+//         currentPane = null;
+//         monsterFolder = null;
+//     }
 
-  if (CFG.monsters.length > 0) {
-    if (!CFG.monsters.some((m) => m.id === CFG.selectedMonsterId)) {
-      CFG.selectedMonsterId = CFG.monsters[0].id;
-    }
+//     CFG.disableDesk = false;
 
-    const options: Record<string, string> = {};
-    for (const m of CFG.monsters) {
-      options[`${m.name} (${m.id})`] = m.id;
-    }
+//     const pane = new Pane({ title: 'DEBUG // NIGHT SCENE' });
+//     currentPane = pane;
+//     pane.hidden = CFG.hidden;
 
-    pane
-      .addBinding(CFG, 'selectedMonsterId', {
-        label: 'Монстр',
-        options: options,
-      })
-      .on('change', () => {
-        refreshMonstersUI(scene);
-      });
-  }
+//     let isInteracting = false;
 
-  refreshMonstersUI(scene);
+//     pane.element.addEventListener('pointerdown', (e) => {
+//         e.stopPropagation();
+//         isInteracting = true;
+//     });
 
-  return pane;
-}
+//     window.addEventListener('pointerup', () => {
+//         isInteracting = false;
+//     });
 
-export function refreshMonstersUI(scene?: Phaser.Scene): void {
-  if (!currentPane) return;
+//     scene.input.keyboard?.on('keydown-BACKQUOTE', () => {
+//         CFG.hidden = !CFG.hidden;
+//         pane.hidden = CFG.hidden;
+//     });
 
-  if (monsterFolder) {
-    monsterFolder.dispose();
-    monsterFolder = null;
-  }
+//     scene.time.addEvent({
+//         delay: 500,
+//         loop: true,
+//         callback: () => {
+//             if (
+//                 !pane.hidden &&
+//                 !isInteracting &&
+//                 !pane.element.contains(document.activeElement)
+//             ) {
+//                 pane.refresh();
+//             }
+//         },
+//     });
 
-  if (CFG.monsters.length === 0) {
-    monsterFolder = currentPane.addFolder({ title: 'Монстры (не загружены)' });
-    return;
-  }
+//     pane
+//         .addBinding(CFG, 'disableDesk', { label: 'disableDesk' })
+//         .on('change', () => {
+//             CFG.disableDesk = true;
+//         });
 
-  const activeMonster =
-    CFG.monsters.find((m) => m.id === CFG.selectedMonsterId) ?? CFG.monsters[0];
+//     if (CFG.monsters.length > 0) {
+//         if (!CFG.monsters.some(m => m.id === CFG.selectedMonsterId)) {
+//             CFG.selectedMonsterId = CFG.monsters[0].id;
+//         }
 
-  monsterFolder = currentPane.addFolder({
-    title: `Настройки: ${activeMonster.name}`,
-  });
+//         const options: Record<string, string> = {};
 
-  const nullableProxy = {
-    get spot() {
-      return activeMonster.spot ?? '';
-    },
-    set spot(val: string) {
-      activeMonster.spot = val.trim() === '' ? null : val;
-    },
-  };
-  if (CFG.disableDesk) GameSystems.getInstance().deskManager.increase();
+//         for (const monster of CFG.monsters) {
+//             options[`${monster.name} (${monster.id})`] = monster.id;
+//         }
 
-  monsterFolder.addBinding(activeMonster, 'isActive', { label: 'Активен' });
-  monsterFolder.addBinding(activeMonster, 'isVisible', { label: 'Видим' });
+//         pane
+//             .addBinding(CFG, 'selectedMonsterId', {
+//                 label: 'Монстр',
+//                 options,
+//             })
+//             .on('change', () => {
+//                 refreshMonstersUI(scene);
+//             });
+//     }
 
-  monsterFolder.addBinding(activeMonster, 'intelligence', {
-    label: 'Интеллект (AI)',
-    min: 0,
-    max: 10,
-    step: 1,
-  });
+//     refreshMonstersUI(scene);
 
-  monsterFolder.addBinding(activeMonster, 'state', {
-    label: 'Состояние',
-    options: {
-      Idle: 'idle',
-      Moving: 'moving',
-      Watching: 'watching',
-      Special: 'special',
-      'Try-Attacking': 'try-attacking',
-      Attacking: 'attacking',
-      Returning: 'returning',
-    },
-  });
+//     return pane;
+// }
 
-  monsterFolder.addBinding(activeMonster, 'currentRoom', { label: 'Комната' });
-  monsterFolder.addBinding(nullableProxy, 'spot', { label: 'Точка (spot)' });
+// export function refreshMonstersUI(scene?: Phaser.Scene): void {
+//     if (!currentPane) return;
 
-  monsterFolder.addButton({ title: 'Сбросить атаку' }).on('click', () => {
-    activeMonster.cancelAttack(true);
-    currentPane?.refresh();
-  });
+//     if (monsterFolder) {
+//         monsterFolder.dispose();
+//         monsterFolder = null;
+//     }
 
-  monsterFolder.addButton({ title: 'Заставить атаковать' }).on('click', () => {
-    activeMonster.state = 'attacking';
-    currentPane?.refresh();
-  });
-}
+//     if (CFG.monsters.length === 0) {
+//         monsterFolder = currentPane.addFolder({
+//             title: 'Монстры (не загружены)',
+//         });
+//         return;
+//     }
+
+//     const activeMonster =
+//         CFG.monsters.find(m => m.id === CFG.selectedMonsterId) ??
+//         CFG.monsters[0];
+
+//     const graph = getRoomGraph();
+
+//     monsterFolder = currentPane.addFolder({
+//         title: `Настройки: ${activeMonster.name}`,
+//     });
+
+//     if (CFG.disableDesk) {
+//         GameSystems.getInstance().deskManager.increase();
+//     }
+
+//     monsterFolder.addBinding(activeMonster, 'isActive', {
+//         label: 'Активен',
+//     });
+
+//     monsterFolder.addBinding(activeMonster, 'isVisible', {
+//         label: 'Видим',
+//     });
+
+//     monsterFolder.addBinding(activeMonster, 'intelligence', {
+//         label: 'Интеллект (AI)',
+//         min: 0,
+//         max: 10,
+//         step: 1,
+//     });
+
+//     monsterFolder.addBinding(activeMonster, 'state', {
+//         label: 'Состояние',
+//         options: {
+//             Idle: 'idle',
+//             Moving: 'moving',
+//             Watching: 'watching',
+//             Special: 'special',
+//             'Try-Attacking': 'try-attacking',
+//             Attacking: 'attacking',
+//             Returning: 'returning',
+//         },
+//     });
+
+//     // Камера выбирается отдельно, currentRoom при этом хранит ID комнаты.
+//     const currentRoomCameras = graph.getRoomCameras(
+//         activeMonster.currentRoom
+//     );
+
+//     const cameraProxy = {
+//         get camera(): string {
+//             return currentRoomCameras[0] ?? '';
+//         },
+
+//         set camera(cameraId: string) {
+//             activeMonster.currentRoom =
+//                 graph.getCameraIdRoom(cameraId);
+//         },
+//     };
+
+//     const cameraBinding = monsterFolder.addBinding(cameraProxy, 'camera', {
+//         label: 'Камера',
+//         options: getCameraOptions(),
+//     });
+
+//     cameraBinding.on('change', ({ value }) => {
+//         const spots = graph.getSpots(value);
+
+//         activeMonster.spot = Object.keys(spots)[0] ?? null;
+
+//         refreshMonstersUI(scene);
+//     });
+
+//     const spotProxy = {
+//         get spot(): string {
+//             return activeMonster.spot ?? '';
+//         },
+
+//         set spot(value: string) {
+//             activeMonster.spot = value || null;
+//         },
+//     };
+
+//     monsterFolder.addBinding(spotProxy, 'spot', {
+//         label: 'Точка',
+//         options: getSpotOptions(cameraProxy.camera),
+//     });
+
+//     monsterFolder.addButton({
+//         title: 'Сбросить атаку',
+//     }).on('click', () => {
+//         activeMonster.cancelAttack(true);
+//         currentPane?.refresh();
+//     });
+
+//     monsterFolder.addButton({
+//         title: 'Заставить атаковать',
+//     }).on('click', () => {
+//         activeMonster.state = 'attacking';
+//         currentPane?.refresh();
+//     });
+// }
+export function initDebugPane() {};

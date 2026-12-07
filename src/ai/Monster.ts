@@ -21,6 +21,7 @@ export class Monster {
     public startRoom: string;
     public currentRoom: string;
 
+    public camera: string | null = null;
     public spot: string | null = null;
 
     public pose: string | null = "default";

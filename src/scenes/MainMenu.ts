@@ -4,9 +4,7 @@ import { SceneKeys } from './SceneKeys';
 import { GlitchManager } from '../effects/GlitchManager';
 
 import { profile } from '../meta/profile';
-import { MonsterConfig } from '../ai/MonsterFactory';
 import { MonsterRegistry } from '../ai/MonsterRegistry';
-import { initializeRoomData } from './Cameras';
 import { GameSystems } from '../engine/GameSystems';
 
 const MUSIC_FADE_IN_MS = 3000;
@@ -146,7 +144,7 @@ export class MainMenu extends Phaser.Scene {
         vignetteImage.setDisplaySize(width, height);
         vignetteImage.setScrollFactor(0);
         vignetteImage.setDepth(1000);
-        vignetteImage.setAlpha(this.night5 ? 0.5 : 0.7);
+        vignetteImage.setAlpha(this.night5 ? 1 : 0.1+0.1*profile.nightsPassed);
         const title = this.add.text(
             400,
             140,
@@ -254,7 +252,6 @@ export class MainMenu extends Phaser.Scene {
             onClick: () => {
                 const start = async (night: number) => {
                     GameSystems.reset();
-                    await initializeRoomData();
                     this.scene.stop("NightScene");
                     this.scene.stop("GameLoopScene");
                     this.scene.launch("GameLoopScene");

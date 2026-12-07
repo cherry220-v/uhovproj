@@ -7,19 +7,6 @@ export function nightReward(night: number): number {
     return NIGHT_REWARD_BASE + Math.max(0, night - 1) * NIGHT_REWARD_STEP;
 }
 
-export function pluralRu(n: number, one: string, few: string, many: string): string {
-    const mod100 = Math.abs(n) % 100;
-    const mod10 = mod100 % 10;
-    if (mod100 > 10 && mod100 < 20) return many;
-    if (mod10 > 1 && mod10 < 5) return few;
-    if (mod10 === 1) return one;
-    return many;
-}
-
-export function moneyWord(n: number): string {
-    return pluralRu(n, 'монета', 'монеты', 'монет');
-}
-
 class Profile {
     private data: SaveData = loadSave();
 

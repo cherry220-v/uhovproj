@@ -7,9 +7,9 @@ import { Player } from "../engine/Player";
 import { FloorManager } from "../engine/FloorManager";
 import { MinigameManager } from "../ai/behaviors/special/MinigameManager";
 import { MonsterFactory } from "../ai/MonsterFactory";
-import { buildRoomGraph } from "../engine/RoomRegistry";
 import { MonsterRegistry } from "../ai/MonsterRegistry";
 import { DeskManager } from "../engine/DeskManager";
+import { RoomGraph } from "../engine/RoomConfig";
 
 export class GameLoopScene extends Phaser.Scene {
     private eventsBus!: IEventEmitter;
@@ -25,10 +25,11 @@ export class GameLoopScene extends Phaser.Scene {
         this.eventsBus = new Phaser.Events.EventEmitter();
         this.systems = GameSystems.getInstance();
         this.systems.eventsBus = this.eventsBus;
+        this.systems.roomGraph = await RoomGraph.create();
 
         const monsterFactory = new MonsterFactory({
             events: this.eventsBus,
-            graph: await buildRoomGraph()
+            graph: this.systems.roomGraph
         });
         this.systems.monsterManager = new MonsterManager({
             events: this.eventsBus
@@ -59,6 +60,31 @@ export class GameLoopScene extends Phaser.Scene {
         this.eventsBus.on("night:tick", this.deskManagerTick);
         
         this.systems.resolveReady();
+
+        this.game.events.on(
+            Phaser.Core.Events.HIDDEN,
+            this.onGameHidden,
+            this
+        );
+
+        this.game.events.on(
+            Phaser.Core.Events.VISIBLE,
+            this.onGameVisible,
+            this
+        );
+
+    }
+
+    private onGameHidden(): void {
+        console.log("[Game] Hidden");
+
+        this.systems.pause();
+    }
+
+    private onGameVisible(): void {
+        console.log("[Game] Visible");
+
+        this.systems.resume();
     }
 
     public destroy() {

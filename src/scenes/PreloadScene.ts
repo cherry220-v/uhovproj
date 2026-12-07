@@ -1,7 +1,6 @@
 import Phaser from "phaser";
 import { getLayerAssets } from "../SpotsScene";
 import { floorTextureKey } from "../ui/FloorMapUI";
-import { floorMap } from "./Cameras";
 import { GameSystems } from "../engine/GameSystems";
 import { MonsterConfig } from "../ai/MonsterFactory";
 
@@ -140,14 +139,14 @@ export class PreloadScene extends Phaser.Scene {
         console.info("Loading rooms textures...");
 
         let rt = 0;
-
+        
         floorManager.getAll().forEach(floor => {
-            const cameras = floorMap[floor.id]?.cameras ?? [];
+            const cameras = GameSystems.getInstance().roomGraph.getFloorCameras(floor.id);
 
-            for (const cameraId of cameras) {
+            for (const camera of cameras) {
                 this.load.image(
-                    cameraId,
-                    `assets/rooms/${floor.id}/${cameraId}.jpg`
+                    camera.id,
+                    `assets/rooms/${floor.id}/${camera.id}.jpg`
                 );
 
                 rt++;
@@ -201,10 +200,10 @@ create(): void {
     );
 
     this.video.setScale(scale);
-    this.video.play(false);
-    this.video.once("complete", () => {
-        console.log("starting");
+    // this.video.play(false);
+    // this.video.once("complete", () => {
+    //     this.scene.start("NightScene", {night: this.night, monsters: this.monsters});
+    // });
         this.scene.start("NightScene", {night: this.night, monsters: this.monsters});
-    });
 }
 }
