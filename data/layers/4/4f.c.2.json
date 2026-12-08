@@ -3,9 +3,9 @@
     "spots": {
         "center": {
             "x": 400,
-            "y": 1120,
-            "height": 0.4,
-            "width": 2
+            "y": 1150,
+            "height": 0.3,
+            "width": 3
         },
         "far": {
             "x": 310,

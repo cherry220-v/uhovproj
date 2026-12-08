@@ -1,17 +1,11 @@
 {
     "layers": {},
     "spots": {
-        "door": [
-            1150,
-            500
-        ],
-        "behind_desk": [
-            480,
-            540
-        ],
-        "center": [
-            700,
-            580
-        ]
+        "center": {
+            "x": 700,
+            "y": 830,
+            "height": 1,
+            "width": 1.4
+        }
     }
 }
