@@ -1,7 +1,13 @@
 import Phaser from "phaser";
+import { Monster } from "./ai/Monster";
+import { GameSystems } from "./engine/GameSystems";
+import { RoomGraph } from "./engine/RoomConfig";
 
-const CAMERA_ID = "1f.c.1";
+const CAMERA_ID = "2f.1s.1";
 const CAMERA_IMAGE = `assets/rooms/${CAMERA_ID[0]}/${CAMERA_ID}.jpg`;
+
+const MONSTER_WIDTH_RATIO = 0.1
+const MONSTER_HEIGHT_RATIO = 0.68
 
 export interface CameraLayersConfig {
     layers: Record<string, number>;
