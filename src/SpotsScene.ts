@@ -1,12 +1,8 @@
 import Phaser from "phaser";
 
-<<<<<<< Updated upstream
+
 const CAMERA_ID = "1f.1s.1";
 const CAMERA_IMAGE = "assets/rooms/1/1f.1s.1.jpg";
-=======
-const CAMERA_ID = "1f.c.1";
-const CAMERA_IMAGE = `assets/rooms/${CAMERA_ID[0]}/${CAMERA_ID}.jpg`;
->>>>>>> Stashed changes
 
 export interface CameraLayersConfig {
     layers: Record<string, number>;
