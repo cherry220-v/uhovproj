@@ -2,14 +2,20 @@ import { Monster } from "./Monster";
 import type { IEventEmitter } from "../engine/events";
 import Phaser from "phaser";
 import { Player } from "../engine/Player";
+import { ISpecialActionBehavior } from "./behaviors/IBehavior";
 
 export interface MonsterManagerOptions {
     events: IEventEmitter;
 }
 
+// Один night:tick = 1 секунда = 1 игровая минута,
+// значит 1 игровой час = 60 тиков
+const TICKS_PER_GAME_HOUR = 60;
+
 export class MonsterManager {
     private monsters: Map<string, Monster> = new Map();
     private disabledMonsters = new Set<string>();
+    private disabledTimers = new Map<string, number>();
     private events: IEventEmitter;
 
     constructor(options: MonsterManagerOptions) {
@@ -19,7 +25,12 @@ export class MonsterManager {
 
         this.events.on("player:item-used", this.onItemUsed);
         this.events.on("monster:attack-blocked", this.onAttackBlocked);
+        this.events.on("night:end", this.onNightEnd);
     }
+
+    private onNightEnd = (_payload: { gameOver: boolean }): void => {
+        this.clearTimedDisables();
+    };
 
     private onAttackBlocked = (data: { monsterId: string }) => {
         const monster = this.monsters.get(data.monsterId);
@@ -36,7 +47,8 @@ export class MonsterManager {
             }
 
             case "chatgpt_pro": {
-                this.getById("kalambet")?.removeBehavior("special_qte");
+                // Отключаем Каламбета на 1 игровой час (60 тиков)
+                this.disableMonsterForTicks("kalambet", TICKS_PER_GAME_HOUR);
                 break;
             }
         }
@@ -84,11 +96,62 @@ export class MonsterManager {
         this.disabledMonsters.add(id);
     }
 
+    /** Отключает монстра на N игровых минут-тиков, затем включает обратно */
+    public disableMonsterForTicks(id: string, ticks: number): void {
+        const monster = this.monsters.get(id);
+        if (!monster) return;
+
+        this.disabledMonsters.add(id);
+        this.disabledTimers.set(id, ticks);
+
+        // Если Каламбет уже напал (state "attacking") — отзываем атаку,
+        // иначе после включения обратно он мгновенно убьёт игрока
+        if (monster.state === "attacking" || monster.pendingAttack) {
+            monster.cancelAttack(true);
+        }
+
+        // Гасим висящий QTE-запрос Каламбета: resolve() эмитит
+        // monster:special-finish, MinigameManager почистит ожидание,
+        // а MonitorController скроет кнопку принятия на мониторе
+        const behavior = monster.getBehavior<ISpecialActionBehavior>("special_minigame");
+        behavior?.resolve(false);
+    }
+
+    public enableMonster(id: string): void {
+        this.disabledMonsters.delete(id);
+        this.disabledTimers.delete(id);
+    }
+
+    public clearTimedDisables(): void {
+        for (const id of this.disabledTimers.keys()) {
+            this.disabledMonsters.delete(id);
+        }
+        this.disabledTimers.clear();
+    }
+
+    private updateTimedDisables(): void {
+        if (this.disabledTimers.size === 0) return;
+
+        for (const [id, ticksLeft] of this.disabledTimers) {
+            const left = ticksLeft - 1;
+
+            if (left <= 0) {
+                this.disabledTimers.delete(id);
+                this.disabledMonsters.delete(id);
+                console.log(`[MonsterManager] ${id} снова активен`);
+            } else {
+                this.disabledTimers.set(id, left);
+            }
+        }
+    }
+
     public isDisabled(monster: Monster): boolean {
         return this.disabledMonsters.has(monster.id);
     }
 
     public update(time?: string): void {
+        this.updateTimedDisables();
+
         for (const monster of this.monsters.values()) {
             if (this.isDisabled(monster)) continue;
             monster.update();

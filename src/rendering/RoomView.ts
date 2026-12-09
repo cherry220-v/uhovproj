@@ -36,7 +36,7 @@ const ROOM_SIZE = { width: 1600, height: 702 };
 type RoomLayers = "none" | "classroom-computer" | "classroom-desk" | "classroom-door";
 const RoomLayersCoords: Record<string, {fx: number, fy: number, zoom: number, activeLayers: string[]}> = {
     "none": { fx: 0.45, fy: 0.5, zoom: 1, activeLayers: [] },
-    "classroom-computer": { fx: 0.46, fy: 0.62, zoom: 1.8, activeLayers: ["classroom-computer", "burn", "monster", "chalk", "hair"] },
+    "classroom-computer": { fx: 0.46, fy: 0.62, zoom: 1.8, activeLayers: ["classroom-computer", "burn", "monster", "chalk", "hair", "chatgpt"] },
     "classroom-desk": { fx: 0.27, fy: 0.3, zoom: 1.3, activeLayers: ["classroom-desk"] },
     "classroom-door": { fx: 0.74, fy: 0.38, zoom: 1.4, activeLayers: ["classroom-door"] },
 
@@ -182,7 +182,7 @@ export class RoomView {
     public addLayer(
         name: string,
         textureId: string,
-        pos: { x: number; y: number; width?: number, height?: number },
+        pos: { x: number; y: number; width?: number, height?: number, angle?: number },
         onClick: () => void
     ): void {
         this.onLayerClick[name] = onClick;
@@ -193,6 +193,8 @@ export class RoomView {
         layer.setTint(0x999999);
         if (pos.width && pos.height)
             layer.setDisplaySize(pos.width, pos.height);
+        if (pos.angle)
+            layer.setAngle(pos.angle);
 
         layer.on("pointerdown", () => {
             if (!this.layersInteractive) return;

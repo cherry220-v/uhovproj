@@ -21,8 +21,8 @@ const config: Phaser.Types.Core.GameConfig = {
     parent: 'game-container',
     // backgroundColor: '#2d2d2d',
     
-    // antialias: false,
-    // antialiasGL: false,
+    antialias: false,
+    antialiasGL: false,
 
     powerPreference: "low-power",
 
