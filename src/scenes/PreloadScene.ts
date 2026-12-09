@@ -1,8 +1,8 @@
 import Phaser from "phaser";
-import { getLayerAssets } from "../SpotsScene";
 import { floorTextureKey } from "../ui/FloorMapUI";
 import { GameSystems } from "../engine/GameSystems";
 import { MonsterConfig } from "../ai/MonsterFactory";
+import { SPOTS_TEST_ENABLED } from "../engine/rules";
 
 export class PreloadScene extends Phaser.Scene {
     private video!: Phaser.GameObjects.Video;
@@ -177,12 +177,15 @@ export class PreloadScene extends Phaser.Scene {
 
         let rlt = 0;
 
-        for (const asset of getLayerAssets()) {
+        const graph = GameSystems.getInstance().roomGraph;
+
+        for (const asset of graph.getLayerAssets()) {
+            if (this.textures.exists(asset.key)) continue;
+
             this.load.image(
                 asset.key,
                 `assets/rooms/${asset.floor}/layers/${asset.file}.png`
             );
-
             rlt++;
         }
 
@@ -207,6 +210,6 @@ create(): void {
     // this.video.once("complete", () => {
     //     this.scene.start("NightScene", {night: this.night, monsters: this.monsters});
     // });
-        this.scene.start("NightScene", {night: this.night, monsters: this.monsters});
+        this.scene.start((SPOTS_TEST_ENABLED) ? "SpotsScene" : "NightScene", {night: this.night, monsters: this.monsters});
 }
 }
