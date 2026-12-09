@@ -14,14 +14,16 @@ import { RoomGraph } from "../engine/RoomConfig";
 export class GameLoopScene extends Phaser.Scene {
     private eventsBus!: IEventEmitter;
     private systems!: GameSystems;
+    private wasPaused!: boolean;
 
-    private deskManagerTick = (payload: {time: string}) => {this.systems.deskManager.onGameTick();};
+    private deskManagerTick = (payload: { time: string }) => { this.systems.deskManager.onGameTick(); };
 
     constructor() {
         super({ key: "GameLoopScene" });
     }
 
     async create(): Promise<void> {
+        this.wasPaused = false;
         this.eventsBus = new Phaser.Events.EventEmitter();
         this.systems = GameSystems.getInstance();
         this.systems.eventsBus = this.eventsBus;
@@ -50,16 +52,28 @@ export class GameLoopScene extends Phaser.Scene {
             monsters: this.systems.monsterManager
         });
         this.systems.nightManager = new NightManager(
-            {id:"", duration:0, floors:{}, hours:{}},
-            {events: this.eventsBus, monsters: this.systems.monsterManager, scene: this, setFloorActive: (floor, active) => {
-                this.systems.floorManager.setFloorActive(floor, active);
-            }}
+            { id: "", duration: 0, floors: {}, hours: {} },
+            {
+                events: this.eventsBus, monsters: this.systems.monsterManager, scene: this, setFloorActive: (floor, active) => {
+                    this.systems.floorManager.setFloorActive(floor, active);
+                }
+            }
         );
         this.systems.player = new Player(this.eventsBus);
         this.systems.deskManager = new DeskManager();
         this.eventsBus.on("night:tick", this.deskManagerTick);
-        
+
         this.systems.resolveReady();
+
+        this.input.keyboard!.on("keydown", (event: KeyboardEvent) => {
+            this.eventsBus.emit("tutorial:keypress", {
+                key: event.key,
+                code: event.code,
+                shift: event.shiftKey,
+                ctrl: event.ctrlKey,
+                alt: event.altKey
+            });
+        });
 
         this.game.events.on(
             Phaser.Core.Events.HIDDEN,
@@ -72,19 +86,20 @@ export class GameLoopScene extends Phaser.Scene {
             this.onGameVisible,
             this
         );
-
+        this.systems.getScene = (key: string) => {
+            if (!this.game.scene.isActive(key)) return undefined;
+            return this.game.scene.getScene(key);
+        };
     }
 
     private onGameHidden(): void {
         console.log("[Game] Hidden");
-
-        this.systems.pause();
+        this.systems.pause("inactive-tab");
     }
 
     private onGameVisible(): void {
         console.log("[Game] Visible");
-
-        this.systems.resume();
+        this.systems.resume("inactive-tab");
     }
 
     public destroy() {

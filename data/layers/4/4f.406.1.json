@@ -2,10 +2,12 @@
     "layers": {
         "4f.406.1.desks": 1
     },
-    "center": {
-            "x": 2000,
-            "y": 690,
+    "spots": {
+        "center": {
+            "x": 1020,
+            "y": 790,
             "height": 1,
             "width": 1.5
         }
     }
+}

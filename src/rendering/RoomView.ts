@@ -52,10 +52,11 @@ export class RoomView {
     private readonly bgLayer: Phaser.GameObjects.Layer;
     private readonly monsterLayer: Phaser.GameObjects.Layer;
     private readonly fgLayer: Phaser.GameObjects.Layer;
+    public readonly uiLayer: Phaser.GameObjects.Layer;
     private readonly backgroundKey?: string;
 
-    private energyBar!: Phaser.GameObjects.Graphics;
-    private energyText!: Phaser.GameObjects.Text;
+    public energyBar!: Phaser.GameObjects.Graphics;
+    public energyText!: Phaser.GameObjects.Text;
 
     private readonly spots: Map<string, RoomSpot> = new Map();
 
@@ -114,6 +115,7 @@ export class RoomView {
         this.bgLayer = this.scene.add.layer().setDepth(DEPTH.ROOM_BG);
         this.monsterLayer = this.scene.add.layer().setDepth(DEPTH.MONSTER);
         this.fgLayer = this.scene.add.layer().setDepth(DEPTH.FOREGROUND);
+        this.uiLayer = this.scene.add.layer().setDepth(DEPTH.FOREGROUND+1000);
 
         this.energyBar = this.scene.add.graphics()
             .setScrollFactor(0)
@@ -133,8 +135,10 @@ export class RoomView {
             .setScrollFactor(0)
             .setDepth(DEPTH.UI+9);
         
-        this.fgLayer.add(this.energyBar);
-        this.fgLayer.add(this.energyText);
+        this.uiLayer.add([
+            this.energyBar,
+            this.energyText
+        ]);
 
         this.buildBackground();
         this.buildFurniture();

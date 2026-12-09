@@ -40,6 +40,9 @@ export class NightManager {
         this.events.on("player:item-used", this.onItemUsed);
     }
 
+    public isPaused(): boolean {
+        return GameSystems.getInstance().paused;
+    }
     private onItemUsed = (payload: { itemid: string; player: Player }): void => {
         switch (payload.itemid) {
             case "pass_skip": {

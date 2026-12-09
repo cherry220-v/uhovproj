@@ -1,3 +1,4 @@
+import { Scene } from "phaser";
 import { MinigameManager } from "../ai/behaviors/special/MinigameManager";
 import { MonsterManager } from "../ai/MonsterManager";
 import { NightManager } from "../systems/NightManager";
@@ -10,7 +11,7 @@ import { RoomGraph } from "./RoomConfig";
 
 export class GameSystems {
     private static instance: GameSystems;
-    private _paused = false;
+    public pauseReasons = new Set<"tutorial" | "inactive-tab">();
 
     public roomGraph!: RoomGraph;
     public eventsBus!: IEventEmitter;
@@ -21,22 +22,26 @@ export class GameSystems {
     public deskManager!: DeskManager;
     public player!: Player;
 
+    public getScene = (key: string): Phaser.Scene | undefined => { return undefined; };
+
     public readyPromise!: Promise<void>;
     public resolveReady!: () => void;
 
-    get paused() {return this._paused;}
+    public get paused(): boolean {
+        return this.pauseReasons.size > 0;
+    }
 
     public constructor() {
         this.readyPromise = new Promise(resolve => {
             this.resolveReady = resolve;
         });
     }
-    public pause(): void {
-        this._paused = true;
+    public pause(reason: "tutorial" | "inactive-tab"): void {
+        this.pauseReasons.add(reason);
     }
 
-    public resume(): void {
-        this._paused = false;
+    public resume(reason: "tutorial" | "inactive-tab"): void {
+        this.pauseReasons.delete(reason);
     }
     public static getInstance(): GameSystems {
         if (!this.instance) {

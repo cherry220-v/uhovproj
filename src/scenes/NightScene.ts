@@ -133,7 +133,7 @@ export class NightScene extends Phaser.Scene {
             this
         );
         this.sub();
-        CFG.monsters = this.monsterManager.getAll(); 
+        CFG.monsters = this.monsterManager.getAll();
         initDebugPane(this);
         this.player.startNight();
 
@@ -301,7 +301,10 @@ export class NightScene extends Phaser.Scene {
 
         this.monitorCamera.ignore(worldObjects);
         this.monitorCamera.ignore(this.monitorController.floorMap);
-
+        this.monitorCamera.ignore([
+            this.roomView.energyBar,
+            this.roomView.energyText
+        ]);
         this.buildUi();
 
         this.uiCamera = this.cameras.add();
@@ -320,7 +323,24 @@ export class NightScene extends Phaser.Scene {
             this.lootText,
             this.monitorController,
         ]);
+        this.monitorCamera.ignore([
+            ...worldObjects,
+            this.monitorController.floorMap,
+            this.roomView.uiLayer
+        ]);
 
+        this.uiCamera.ignore([
+            ...this.roomView.layers,
+            this.monitorController,
+        ]);
+
+        this.cameras.main.ignore([
+            this.hintText,
+            this.timeText,
+            this.lootText,
+            this.monitorController,
+            this.roomView.uiLayer
+        ]);
         this.uiCamera.addToRenderList(this.monitorController.floorMap);
         this.nightManager.startNight();
     }

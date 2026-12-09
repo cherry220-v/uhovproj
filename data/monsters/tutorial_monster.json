@@ -5,6 +5,9 @@
     "startRoom": "1f.s",
 
     "behaviors": [
+        {
+            "type": "tutorial_controller"
+        }
     ],
     "deathTexts": [
     ],

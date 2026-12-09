@@ -1,39 +1,78 @@
 {
     "id": "night_1",
     "duration": 6,
-
     "floors": {
         "1": true,
         "2": true,
         "3": true,
         "4": true
     },
-
     "hours": {
         "0": {
-            "activeMonsters": ["tutorial_monster", "korban_v13"],
+            "activeMonsters": [
+                "tutorial_monster",
+                "korban_v13"
+            ],
             "monsters": {
                 "tutorial_monster": {
                     "intelligence": 1,
                     "behaviors": {
-                        "tutirial_controller": {
-                            "0": {},
+                        "tutorial_controller": {
+                            "0": {
+                            },
                             "1": {
+                                "lock": {
+                                    "type": "key",
+                                    "hint": "Нажми W",
+                                    "data": {
+                                        "key": "w",
+                                        "code": "KeyW",
+                                        "shift": false,
+                                        "ctrl": false,
+                                        "alt": false
+                                    }
+                                }
+                            },
+                            "2": {
+                                "monster": "korban_v13",
                                 "move": "1f.2s",
                                 "laugh": "laugh1"
                             },
-                            "2": {},
-                            "3": {},
-                            "4": {},
-                            "5": {},
-                            "6": {},
-                            "7": {},
-                            "8": {
+                            "3": {
+                                "lock": {
+                                    "type": "event",
+                                    "hint": "Нажми на дверь",
+                                    "data": {
+                                        "event": "player:move",
+                                        "data": { "sceneId": "DoorScene" }
+                                    }
+                                }
+                            },
+                            "4": {
+                                "monster": "korban_v13",
                                 "move": "4f.420",
                                 "laugh": "laugh2",
                                 "try-attack": true
                             },
-                            "9": {},
+                            "5": {},
+                            "6": {
+                                "lock": {
+                                    "type": "key",
+                                    "hint": "Нажми D",
+                                    "data": {
+                                        "key": "d",
+                                        "code": "KeyD",
+                                        "shift": false,
+                                        "ctrl": false,
+                                        "alt": false
+                                    }
+                                }
+                            },
+                            "7": {},
+                            "8": {
+                            },
+                            "9": {
+                            },
                             "10": {},
                             "11": {},
                             "12": {},
@@ -97,52 +136,57 @@
             }
         },
         "1": {
-            "activeMonsters": ["manakova"],
+            "activeMonsters": [
+                "manakova"
+            ],
             "monsters": {
                 "manakova": {
                     "intelligence": 5,
-                    "behaviors": {
-                    }
+                    "behaviors": {}
                 }
             }
         },
         "2": {
-            "activeMonsters": ["manakova"],
+            "activeMonsters": [
+                "manakova"
+            ],
             "monsters": {
                 "manakova": {
                     "intelligence": 5,
-                    "behaviors": {
-                    }
+                    "behaviors": {}
                 }
             }
         },
         "3": {
-            "activeMonsters": ["manakova"],
+            "activeMonsters": [
+                "manakova"
+            ],
             "monsters": {
                 "manakova": {
                     "intelligence": 5,
-                    "behaviors": {
-                    }
+                    "behaviors": {}
                 }
             }
         },
         "4": {
-            "activeMonsters": ["manakova"],
+            "activeMonsters": [
+                "manakova"
+            ],
             "monsters": {
                 "manakova": {
                     "intelligence": 5,
-                    "behaviors": {
-                    }
+                    "behaviors": {}
                 }
             }
         },
         "5": {
-            "activeMonsters": ["manakova"],
+            "activeMonsters": [
+                "manakova"
+            ],
             "monsters": {
                 "manakova": {
                     "intelligence": 5,
-                    "behaviors": {
-                    }
+                    "behaviors": {}
                 }
             }
         }

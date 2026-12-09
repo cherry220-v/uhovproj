@@ -1,4 +1,4 @@
-export const SPOTS_TEST_ENABLED = true;
+export const SPOTS_TEST_ENABLED = false;
 
 export const ENERGY_MAX = 50;
 

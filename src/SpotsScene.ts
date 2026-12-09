@@ -3,7 +3,7 @@ import { Monster } from "./ai/Monster";
 import { GameSystems } from "./engine/GameSystems";
 import { RoomGraph } from "./engine/RoomConfig";
 
-const CAMERA_ID = "4f.c.2";
+const CAMERA_ID = "3f.312.1";
 
 const MONSTER_WIDTH_RATIO = 0.1
 const MONSTER_HEIGHT_RATIO = 0.68
@@ -88,6 +88,7 @@ export class TestCameraScene extends Phaser.Scene {
                 texture.width * this.scaleFactor,
                 texture.height * this.scaleFactor
             );
+        console.log(this.cameraImage.width, this.cameraImage.height);
         const spots = this.graph.getCamera(CAMERA_ID)?.spots ?? {};
 
         this.spotIds = Object.keys(spots);
