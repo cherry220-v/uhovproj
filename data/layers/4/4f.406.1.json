@@ -2,18 +2,10 @@
     "layers": {
         "4f.406.1.desks": 1
     },
-    "spots": {
-        "door": [
-            1280,
-            660
-        ],
-        "behind_desk": [
-            400,
-            690
-        ],
-        "center": [
-            800,
-            690
-        ]
+    "center": {
+            "x": 2000,
+            "y": 690,
+            "height": 1,
+            "width": 1.5
+        }
     }
-}

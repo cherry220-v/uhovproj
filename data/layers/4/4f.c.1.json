@@ -1,9 +1,11 @@
 {
     "layers": {},
     "spots": {
-        "center": [
-            1050,
-            660
-        ]
+        "center": {
+            "x": 840,
+            "y": 700,
+            "height": 1,
+            "width": 1.5
+        }
     }
 }

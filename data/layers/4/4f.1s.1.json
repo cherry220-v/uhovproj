@@ -3,9 +3,11 @@
         "4f.1s.1.railing": 1
     },
     "spots": {
-        "center": [
-            640,
-            440
-        ]
+        "center": {
+            "x": 690,
+            "y": 540,
+            "height": 1,
+            "width": 1.4
+        }
     }
 }
