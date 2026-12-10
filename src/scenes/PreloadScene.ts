@@ -100,6 +100,9 @@ export class PreloadScene extends Phaser.Scene {
         this.load.image("chalk-full", "assets/rooms/4/layers/chalk.png");
         this.load.image("monster-full", "assets/rooms/4/layers/monster-full.png");
         this.load.image("monster-crumpled", "assets/rooms/4/layers/monster-crumpled.png");
+        this.load.image("chatgpt-phone", "assets/rooms/4/layers/chatgpt-phone.png");
+        this.load.image("chatgpt-phone-off", "assets/rooms/4/layers/chatgpt-phone-off.png");
+        this.load.image("chatgpt-phone-none", "assets/rooms/4/layers/chatgpt-phone-none.png");
 
         this.load.audio("camera_ambient", "assets/sounds/camera_ambient.mp3");
         this.load.audio("sfx_hover", "assets/sounds/ui_hover.wav");

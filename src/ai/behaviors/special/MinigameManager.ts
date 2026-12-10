@@ -83,7 +83,20 @@ export class MinigameManager {
         actionId: string;
         result: SpecialMinigameResult;
     }): void {
-        if (!this.activeRequest) return;
+        if (!this.activeRequest) {
+            // QTE ещё не принят игроком (таймаут или предмет сбил запрос):
+            // чистим ожидание, иначе очередь мини-игр зависнет навсегда
+            if (
+                this.pendingRequest &&
+                this.pendingRequest.monsterId === event.monsterId &&
+                this.pendingRequest.actionId === event.actionId
+            ) {
+                const request = this.pendingRequest;
+                this.pendingRequest = null;
+                this.events.emit("monitor:minigame-pending-end", request);
+            }
+            return;
+        }
 
         if (
             event.monsterId !== this.activeRequest.monsterId ||

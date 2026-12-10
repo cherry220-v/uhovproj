@@ -140,6 +140,7 @@ export class NightScene extends Phaser.Scene {
         this.player.grantNightItem("burn", 2);
         this.player.grantNightItem("hair", 1);
         this.player.grantNightItem("chalk", 1);
+        this.player.grantNightItem("chatgpt_pro", 1);
 
         this.player.grantStartingItems();
 
@@ -250,6 +251,33 @@ export class NightScene extends Phaser.Scene {
         if (!this.player.hasItem("hair"))
             this.roomView.setLayerTexture("hair", "hair-none");
 
+        const phoneTexture = this.textures.get("chatgpt-phone").get()
+        this.roomView.addLayer(
+            "chatgpt",
+            "chatgpt-phone",
+            {
+                x: 597,
+                y: 428,
+                width: phoneTexture.width * 0.22,
+                height: phoneTexture.height * 0.22,
+                angle: 14
+            },
+            () => {
+                if (!this.player.hasItem("chatgpt_pro")) {
+                    this.roomView.setLayerTexture("chatgpt", "chatgpt-phone-none");
+                    this.bus.emit("player:looking-end", {});
+                    return;
+                }
+                this.player.useItem("chatgpt_pro");
+                this.bus.emit("player:looking-end", {});
+                console.log("chatgpt-phone clicked", this.player.inventory());
+                if (!this.player.hasItem("chatgpt_pro"))
+                    this.roomView.setLayerTexture("chatgpt", "chatgpt-phone-none");
+            }
+        )
+        if (!this.player.hasItem("chatgpt_pro"))
+            this.roomView.setLayerTexture("chatgpt", "chatgpt-phone-none");
+
         this.monitorCamera = this.cameras.add(0, 0, this.scale.width, this.scale.height);
         const horrifiPlugin = new HorrifiFilterPlugin(this.plugins);
         let horrify = horrifiPlugin.add(this.monitorCamera, {
@@ -345,6 +373,28 @@ export class NightScene extends Phaser.Scene {
         this.nightManager.startNight();
     }
 
+    private useChatGptPro(): void {
+        if (this.nightOver) return;
+
+        const result = this.player.useItem("chatgpt_pro");
+        if (!result.ok) {
+            console.log("chatgpt_pro: нельзя использовать", result.reason);
+            this.roomView.setLayerTexture("chatgpt", "chatgpt-phone-off");
+            return;
+        }
+
+        console.log("chatgpt_pro: Каламбет отключён на 1 час");
+        this.roomView.setLayerTexture("chatgpt", "chatgpt-phone-off");
+        this.refreshLootText();
+    }
+
+    private refreshLootText(): void {
+        const lines: string[] = [`Монеты: ${this.player.coins}`];
+        const items = this.player.inventory();
+        lines.push(items.length > 0 ? items.join(' · ') : 'Инвентарь пуст');
+        this.lootText.setText(lines.join('\n'));
+    }
+
     update(_time: number, delta: number): void {
         if (this.nightOver) return;
         this.player.energy.update(delta);
@@ -382,8 +432,6 @@ export class NightScene extends Phaser.Scene {
             .setDepth(DEPTH.UI);
 
         const lines: string[] = [`Монеты: ${this.player.coins}`];
-        const items = this.player.inventory();
-        lines.push(items.length > 0 ? items.join(' · ') : 'Инвентарь пуст');
         this.lootText.setText(lines.join('\n'));
     }
 

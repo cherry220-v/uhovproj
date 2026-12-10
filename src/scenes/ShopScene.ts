@@ -355,8 +355,10 @@ export class ShopScene extends Scene {
     private onBuyItem(item: ShopItem): void {
         if (profile.money >= item.price) {
             profile.money -= item.price;
+            // Реально кладём предмет в инвентарь профиля (сохраняется в localStorage)
+            profile.addItem(item.id, 1);
             this.balanceText.setText(`БАЛАНС: ${ profile.money } ОЧКОВ`);
-            console.log('Куплено: ${ item.name }');
+            console.log(`Куплено: ${ item.name }`);
         } else {
             this.balanceText.setColor('#a84444');
             this.tweens.add({
