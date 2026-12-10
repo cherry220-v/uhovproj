@@ -302,6 +302,11 @@ export class MainMenu extends Phaser.Scene {
         });
     }
 
+    update(delta: number) {
+        if (Math.random() > 0.97)
+            this.sound.add("manakova_poshalko").play();
+    }
+
     private shiftNight(delta: number): void {
         const nextNight = this.selectedNight + delta;
 

@@ -1,17 +1,18 @@
 {
     "id": "night_5",
     "duration": 6,
-
     "floors": {
         "1": true,
         "2": true,
         "3": true,
         "4": true
     },
-
     "hours": {
         "1": {
-            "activeMonsters": ["korban_v12", "manakova"],
+            "activeMonsters": [
+                "korban_v12",
+                "manakova"
+            ],
             "monsters": {
                 "korban_v12": {
                     "intelligence": 4,
@@ -25,15 +26,24 @@
                 "manakova": {
                     "intelligence": 2,
                     "behaviors": {
-                        "manakova_behavior": {
-                            "agression": 2
+                        "default_moving": {
+                            "agression": 7
+                        },
+                        "random_behavior": {
+                            "default_attack": {
+                            },
+                            "chalk_steal_attack": {}
                         }
                     }
                 }
             }
         },
         "2": {
-            "activeMonsters": ["korban_v12", "manakova", "burda"],
+            "activeMonsters": [
+                "korban_v12",
+                "manakova",
+                "burda"
+            ],
             "monsters": {
                 "korban_v12": {
                     "intelligence": 5,
@@ -47,7 +57,7 @@
                 "manakova": {
                     "intelligence": 3,
                     "behaviors": {
-                        "manakova_behavior": {
+                        "random_behavior": {
                             "agression": 3
                         }
                     }
@@ -63,7 +73,11 @@
             }
         },
         "3": {
-            "activeMonsters": ["korban_v12", "manakova", "burda"],
+            "activeMonsters": [
+                "korban_v12",
+                "manakova",
+                "burda"
+            ],
             "monsters": {
                 "korban_v12": {
                     "intelligence": 6,
@@ -77,7 +91,7 @@
                 "manakova": {
                     "intelligence": 4,
                     "behaviors": {
-                        "manakova_behavior": {
+                        "random_behavior": {
                             "agression": 4
                         }
                     }
@@ -93,7 +107,11 @@
             }
         },
         "4": {
-            "activeMonsters": ["korban_v12", "manakova", "burda"],
+            "activeMonsters": [
+                "korban_v12",
+                "manakova",
+                "burda"
+            ],
             "monsters": {
                 "korban_v12": {
                     "intelligence": 7,
@@ -107,7 +125,7 @@
                 "manakova": {
                     "intelligence": 5,
                     "behaviors": {
-                        "manakova_behavior": {
+                        "random_behavior": {
                             "agression": 5
                         }
                     }
@@ -123,7 +141,11 @@
             }
         },
         "5": {
-            "activeMonsters": ["korban_v12", "manakova", "burda"],
+            "activeMonsters": [
+                "korban_v12",
+                "manakova",
+                "burda"
+            ],
             "monsters": {
                 "korban_v12": {
                     "intelligence": 8,
@@ -137,7 +159,7 @@
                 "manakova": {
                     "intelligence": 6,
                     "behaviors": {
-                        "manakova_behavior": {
+                        "random_behavior": {
                             "agression": 6
                         }
                     }
@@ -153,7 +175,11 @@
             }
         },
         "6": {
-            "activeMonsters": ["korban_v12", "manakova", "burda"],
+            "activeMonsters": [
+                "korban_v12",
+                "manakova",
+                "burda"
+            ],
             "monsters": {
                 "korban_v12": {
                     "intelligence": 9,
@@ -167,7 +193,7 @@
                 "manakova": {
                     "intelligence": 7,
                     "behaviors": {
-                        "manakova_behavior": {
+                        "random_behavior": {
                             "agression": 7
                         }
                     }

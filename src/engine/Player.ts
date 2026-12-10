@@ -73,11 +73,10 @@ export class Player {
     };
 
     private saveInventory = (payload: {gameOver: boolean}) => {
+        this.clearNightItems();
         profile.setInventory(
             Object.fromEntries(this.inventoryData)
         );
-
-        this.clearNightItems();
     }
 
     private onItemUsed = (payload: { itemid: string; player: Player }): void => {

@@ -251,8 +251,6 @@ export class NightScene extends Phaser.Scene {
         if (!this.player.hasItem("hair"))
             this.roomView.setLayerTexture("hair", "hair-none");
 
-        // Телефон с подпиской ChatGPT Pro: лежит на столе рядом с мелом.
-        // Клик = использовать подписку (Каламбет отключается на 1 игровой час)
         const phoneTexture = this.textures.get("chatgpt-phone").get()
         this.roomView.addLayer(
             "chatgpt",
@@ -265,8 +263,16 @@ export class NightScene extends Phaser.Scene {
                 angle: 14
             },
             () => {
-                this.useChatGptPro();
+                if (!this.player.hasItem("chatgpt_pro")) {
+                    this.roomView.setLayerTexture("chatgpt", "chatgpt-phone-none");
+                    this.bus.emit("player:looking-end", {});
+                    return;
+                }
+                this.player.useItem("chatgpt_pro");
                 this.bus.emit("player:looking-end", {});
+                console.log("chatgpt-phone clicked", this.player.inventory());
+                if (!this.player.hasItem("chatgpt_pro"))
+                    this.roomView.setLayerTexture("chatgpt", "chatgpt-phone-none");
             }
         )
         if (!this.player.hasItem("chatgpt_pro"))
@@ -347,10 +353,6 @@ export class NightScene extends Phaser.Scene {
         this.nightManager.startNight();
     }
 
-    /**
-     * Использование подписки ChatGPT: отключает Каламбета на 1 игровой час.
-     * Вызывается кликом по телефону на столе (зона компьютера).
-     */
     private useChatGptPro(): void {
         if (this.nightOver) return;
 
@@ -410,8 +412,6 @@ export class NightScene extends Phaser.Scene {
             .setDepth(DEPTH.UI);
 
         const lines: string[] = [`Монеты: ${this.player.coins}`];
-        const items = this.player.inventory();
-        lines.push(items.length > 0 ? items.join(' · ') : 'Инвентарь пуст');
         this.lootText.setText(lines.join('\n'));
     }
 
