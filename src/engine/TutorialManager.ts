@@ -177,8 +177,8 @@ export class TutorialManager {
             this.hintText.setRandomPosition(
                 0,
                 0,
-                scene.scale.width,
-                scene.scale.height
+                scene.scale.width-200,
+                scene.scale.height-200
             );
         } else {
             this.hintText.setDisplaySize(

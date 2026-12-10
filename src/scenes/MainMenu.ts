@@ -27,7 +27,8 @@ export class MainMenu extends Phaser.Scene {
     private resetArmed = false;
 
     private night5 = false;
-    private titleText = "FIVE NIGHT AT RKSI"
+    private dtitleDext = "FIVE NIGHTS AT RKSI";
+    private titleText = "FIVE NIGHTS AT RKSI"
     private themeSound = ""
     private hoverSound = "";
     private clickSound = "";
@@ -98,8 +99,7 @@ export class MainMenu extends Phaser.Scene {
 
     create(): void {
         this.night5 = profile.nightsPassed >= 4;
-        console.log(this.night5)
-        this.titleText =  (this.night5) ? '∞ NIGHT AT RKSI' : this.titleText;
+        this.titleText =  (this.night5) ? '∞ NIGHT AT RKSI' : this.dtitleDext;
         this.themeSound = (this.night5) ? '5night_theme' : 'theme';
         this.hoverSound = (this.night5) ? 'sfx_hover' : 'sfx_hover';
         this.clickSound = (this.night5) ? 'blood_click' : 'sfx_click';

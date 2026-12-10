@@ -36,9 +36,7 @@
                             "2": {
                                 "monster": "korban_v13",
                                 "move": "1f.2s",
-                                "laugh": "laugh1"
-                            },
-                            "3": {
+                                "laugh": "laugh1",
                                 "lock": {
                                     "type": "event",
                                     "hint": "Нажми на дверь",
@@ -48,6 +46,7 @@
                                     }
                                 }
                             },
+                            "3": {},
                             "4": {
                                 "monster": "korban_v13",
                                 "move": "4f.420",
@@ -72,6 +71,17 @@
                             "8": {
                             },
                             "9": {
+                                "lock": {
+                                    "type": "key",
+                                    "hint": "Нажми E, чтобы вернуться",
+                                    "data": {
+                                        "key": "e",
+                                        "code": "KeyE",
+                                        "shift": false,
+                                        "ctrl": false,
+                                        "alt": false
+                                    }
+                                }
                             },
                             "10": {},
                             "11": {},
