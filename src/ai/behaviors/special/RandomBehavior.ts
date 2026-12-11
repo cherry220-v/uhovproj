@@ -104,8 +104,9 @@ export class RandomBehavior implements IBehavior {
 
         this.selectedBehavior = behavior;
         this.selectedType = type;
-
+        const a = monster.isActive
         monster.addBehavior(behavior);
+        monster.isActive = a;
 
         console.log(
             `[RandomBehavior] ${monster.id} selected ${type}`

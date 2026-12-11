@@ -23,7 +23,7 @@
             }
         },
         "1": {
-            "activeMonsters": ["zinko_v1", "korban_v13", "blob"],
+            "activeMonsters": ["zinko_v1", "korban_v13", "mimic", "blob"],
             "monsters": {
                 "zinko_v1": {
                     "intelligence": 7,
@@ -47,7 +47,7 @@
             }
         },
         "3": {
-            "activeMonsters": ["zinko_v1", "korban_v13", "blob"],
+            "activeMonsters": ["zinko_v1", "korban_v13", "mimic", "blob"],
             "monsters": {
                 "zinko_v1": {
                     "intelligence": 7,
@@ -59,7 +59,7 @@
             }
         },
         "4": {
-            "activeMonsters": ["zinko_v1", "korban_v13", "blob"],
+            "activeMonsters": ["zinko_v1", "korban_v13", "mimic", "blob"],
             "monsters": {
                 "zinko_v1": {
                     "intelligence": 7,

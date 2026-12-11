@@ -83,10 +83,55 @@
                                     }
                                 }
                             },
-                            "10": {},
-                            "11": {},
-                            "12": {},
-                            "13": {},
+                            "10": {
+                                "lock": {
+                                    "type": "key",
+                                    "hint": "Нажми C для камер и предметов",
+                                    "data": {
+                                        "key": "c",
+                                        "code": "KeyC",
+                                        "shift": false,
+                                        "ctrl": false,
+                                        "alt": false
+                                    }
+                                }
+                            },
+                            "11": {
+                                "lock": {
+                                    "type": "key",
+                                    "hint": "Нажми Q для доски",
+                                    "data": {
+                                        "key": "q",
+                                        "code": "KeyQ",
+                                        "shift": false,
+                                        "ctrl": false,
+                                        "alt": false
+                                    }
+                                }
+                            },
+                            "12": {
+                                "lock": {
+                                    "type": "event",
+                                    "hint": "Нажми на доску",
+                                    "data": {
+                                        "event": "player:move",
+                                        "data": { "sceneId": "DeskScene" }
+                                    }
+                                }
+                            },
+                            "13": {
+                                "lock": {
+                                    "type": "key",
+                                    "hint": "Нажми Space чтобы восстановить надпись",
+                                    "data": {
+                                        "key": " ",
+                                        "code": "Space",
+                                        "shift": false,
+                                        "ctrl": false,
+                                        "alt": false
+                                    }
+                                }
+                            },
                             "14": {},
                             "15": {},
                             "16": {},
@@ -147,21 +192,29 @@
         },
         "1": {
             "activeMonsters": [
-                "manakova"
+                "korban_v13", "zinko_v1"
             ],
             "monsters": {
-                "manakova": {
+                "korban_v13": {
                     "intelligence": 5,
+                    "behaviors": {}
+                },
+                "zinko": {
+                    "intelligence": 3,
                     "behaviors": {}
                 }
             }
         },
         "2": {
             "activeMonsters": [
-                "manakova"
+                "korban_v2", "zinko_v1"
             ],
             "monsters": {
-                "manakova": {
+                "korban_v2": {
+                    "intelligence": 5,
+                    "behaviors": {}
+                },
+                "zinko": {
                     "intelligence": 5,
                     "behaviors": {}
                 }
@@ -169,10 +222,14 @@
         },
         "3": {
             "activeMonsters": [
-                "manakova"
+                "korban_v2", "zinko_v1"
             ],
             "monsters": {
-                "manakova": {
+                "korban_v2": {
+                    "intelligence": 5,
+                    "behaviors": {}
+                },
+                "zinko": {
                     "intelligence": 5,
                     "behaviors": {}
                 }
@@ -180,10 +237,14 @@
         },
         "4": {
             "activeMonsters": [
-                "manakova"
+                "korban_v2", "zinko_v1"
             ],
             "monsters": {
-                "manakova": {
+                "korban_v2": {
+                    "intelligence": 5,
+                    "behaviors": {}
+                },
+                "zinko": {
                     "intelligence": 5,
                     "behaviors": {}
                 }
@@ -191,11 +252,19 @@
         },
         "5": {
             "activeMonsters": [
-                "manakova"
+                "blob", "korban_v2", "zinko_v1"
             ],
             "monsters": {
-                "manakova": {
+                "korban_v2": {
                     "intelligence": 5,
+                    "behaviors": {}
+                },
+                "zinko_v1": {
+                    "intelligence": 6,
+                    "behaviors": {}
+                },
+                "blob": {
+                    "intelligence": 10,
                     "behaviors": {}
                 }
             }
