@@ -303,7 +303,7 @@ export class MainMenu extends Phaser.Scene {
     }
 
     update(delta: number) {
-        if (Math.random() > 0.97)
+        if (Math.random() > 0.997)
             this.sound.add("manakova_poshalko").play();
     }
 

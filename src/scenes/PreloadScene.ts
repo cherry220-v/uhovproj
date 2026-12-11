@@ -103,6 +103,15 @@ export class PreloadScene extends Phaser.Scene {
         this.load.image("chatgpt-phone", "assets/rooms/4/layers/chatgpt-phone.png");
         this.load.image("chatgpt-phone-off", "assets/rooms/4/layers/chatgpt-phone-off.png");
         this.load.image("chatgpt-phone-none", "assets/rooms/4/layers/chatgpt-phone-none.png");
+        this.load.image("coca_tea-full", "assets/rooms/4/layers/coca_tea-full.png");
+        this.load.image("coca_tea-used", "assets/rooms/4/layers/coca_tea-used.png");
+        this.load.image("coca_tea-none", "assets/rooms/4/layers/coca_tea-none.png");
+        this.load.image("pass_skip-full", "assets/rooms/4/layers/pass_skip-full.png");
+        this.load.image("pass_skip-used", "assets/rooms/4/layers/pass_skip-used.png");
+        this.load.image("pass_skip-none", "assets/rooms/4/layers/pass_skip-none.png");
+        this.load.image("koshkina-full", "assets/rooms/4/layers/koshkina-full.png");
+        this.load.image("koshkina-used", "assets/rooms/4/layers/koshkina-used.png");
+        this.load.image("koshkina-none", "assets/rooms/4/layers/koshkina-none.png");
 
         this.load.audio("camera_ambient", "assets/sounds/camera_ambient.mp3");
         this.load.audio("sfx_hover", "assets/sounds/ui_hover.wav");

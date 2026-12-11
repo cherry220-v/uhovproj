@@ -141,6 +141,9 @@ export class NightScene extends Phaser.Scene {
         this.player.grantNightItem("hair", 1);
         this.player.grantNightItem("chalk", 1);
         this.player.grantNightItem("chatgpt_pro", 1);
+        this.player.grantNightItem("coca_tea", 1);
+        this.player.grantNightItem("pass_skip", 1);
+        this.player.grantNightItem("koshkina_skip", 1);
 
         this.player.grantStartingItems();
 
@@ -277,6 +280,77 @@ export class NightScene extends Phaser.Scene {
         )
         if (!this.player.hasItem("chatgpt_pro"))
             this.roomView.setLayerTexture("chatgpt", "chatgpt-phone-none");
+
+        // Чайный столик (предмет coca_tea): клик = использовать.
+        // Механика уже есть: ItemDodgeAttack отключает Каламбета при его атаке.
+        // Размеры явные (100x133), стоит на столешнице, левее прежней кружки.
+        this.roomView.addLayer(
+            "coca_tea",
+            "coca_tea-full",
+            { x: 830, y: 430, width: 100, height: 133 },
+            () => {
+                if (!this.player.hasItem("coca_tea")) {
+                    this.roomView.setLayerTexture("coca_tea", "coca_tea-none");
+                    this.bus.emit("player:looking-end", {});
+                    return;
+                }
+                this.player.useItem("coca_tea");
+                this.bus.emit("player:looking-end", {});
+                console.log("coca_tea clicked", this.player.inventory());
+                if (!this.player.hasItem("coca_tea"))
+                    this.roomView.setLayerTexture("coca_tea", "coca_tea-used");
+            }
+        )
+        if (!this.player.hasItem("coca_tea"))
+            this.roomView.setLayerTexture("coca_tea", "coca_tea-none");
+
+        // Справка (бланк 073/у из текстуры пользователя): клик = использовать (pass_skip).
+        // Механика уже есть: NightManager скипает 1 час (до 3:00),
+        // MonsterManager отключает korban_v2.
+        // Спрайт 104x79 (тело листа 85x59 + тень 10px): лежит на ближнем столе,
+        // справа от чайного столика, не задевая край стола и соседние предметы.
+        this.roomView.addLayer(
+            "pass_skip",
+            "pass_skip-full",
+            { x: 846, y: 559, width: 104, height: 79 },
+            () => {
+                if (!this.player.hasItem("pass_skip")) {
+                    this.roomView.setLayerTexture("pass_skip", "pass_skip-none");
+                    this.bus.emit("player:looking-end", {});
+                    return;
+                }
+                this.player.useItem("pass_skip");
+                this.bus.emit("player:looking-end", {});
+                console.log("pass_skip clicked", this.player.inventory());
+                if (!this.player.hasItem("pass_skip"))
+                    this.roomView.setLayerTexture("pass_skip", "pass_skip-used");
+            }
+        )
+        if (!this.player.hasItem("pass_skip"))
+            this.roomView.setLayerTexture("pass_skip", "pass_skip-none");
+
+        // Записка с приглашением от Кошкиной: клик = использовать (koshkina_skip).
+        // Механика уже есть: NightManager скипает 3 часа (до 3:00).
+        // Лежит на ближнем столе в свободном кармане (64x46), без наклона.
+        this.roomView.addLayer(
+            "koshkina",
+            "koshkina-full",
+            { x: 770, y: 545, width: 64, height: 46 },
+            () => {
+                if (!this.player.hasItem("koshkina_skip")) {
+                    this.roomView.setLayerTexture("koshkina", "koshkina-none");
+                    this.bus.emit("player:looking-end", {});
+                    return;
+                }
+                this.player.useItem("koshkina_skip");
+                this.bus.emit("player:looking-end", {});
+                console.log("koshkina_skip clicked", this.player.inventory());
+                if (!this.player.hasItem("koshkina_skip"))
+                    this.roomView.setLayerTexture("koshkina", "koshkina-used");
+            }
+        )
+        if (!this.player.hasItem("koshkina_skip"))
+            this.roomView.setLayerTexture("koshkina", "koshkina-none");
 
         this.monitorCamera = this.cameras.add(0, 0, this.scale.width, this.scale.height);
         const horrifiPlugin = new HorrifiFilterPlugin(this.plugins);
