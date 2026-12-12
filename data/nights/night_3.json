@@ -1,143 +1,318 @@
 {
-    "id": "night_3",
+    "id": 3,
     "duration": 6,
-
-    "floors": {
-        "1": true,
-        "2": true,
-        "3": true,
-        "4": false
-    },
-
     "hours": {
-        "1": {
-            "activeMonsters": ["korban_v11"],
-            "monsters": {
-                "korban_v11": {
-                    "intelligence": 3,
-                    "behaviors": {
-                        "default_moving": {
-                            "agression": 3,
-                            "spProgression": 4
-                        }
-                    }
+        "0": {
+            "activeMonsters": [
+                {
+                    "id": "korban_v1",
+                    "intelligence": 10
+                },
+                {
+                    "id": "korban_v2",
+                    "intelligence": 10
+                },
+                {
+                    "id": "korban_v11",
+                    "intelligence": 10
+                },
+                {
+                    "id": "korban_v12",
+                    "intelligence": 10
+                },
+                {
+                    "id": "korban_v13",
+                    "intelligence": 10
+                },
+                {
+                    "id": "kalambet",
+                    "intelligence": 10
+                },
+                {
+                    "id": "zinko_v1",
+                    "intelligence": 10
+                },
+                {
+                    "id": "mimic",
+                    "intelligence": 10
+                },
+                {
+                    "id": "blob",
+                    "intelligence": 10
+                },
+                {
+                    "id": "manakova",
+                    "intelligence": 10
+                },
+                {
+                    "id": "burda",
+                    "intelligence": 10
+                },
+                {
+                    "id": "uhov",
+                    "intelligence": 10
                 }
-            }
+            ]
+        },
+        "1": {
+            "activeMonsters": [
+                {
+                    "id": "korban_v1",
+                    "intelligence": 10
+                },
+                {
+                    "id": "korban_v2",
+                    "intelligence": 10
+                },
+                {
+                    "id": "korban_v11",
+                    "intelligence": 10
+                },
+                {
+                    "id": "korban_v12",
+                    "intelligence": 10
+                },
+                {
+                    "id": "korban_v13",
+                    "intelligence": 10
+                },
+                {
+                    "id": "kalambet",
+                    "intelligence": 10
+                },
+                {
+                    "id": "zinko_v1",
+                    "intelligence": 10
+                },
+                {
+                    "id": "mimic",
+                    "intelligence": 10
+                },
+                {
+                    "id": "blob",
+                    "intelligence": 10
+                },
+                {
+                    "id": "manakova",
+                    "intelligence": 10
+                },
+                {
+                    "id": "burda",
+                    "intelligence": 10
+                },
+                {
+                    "id": "uhov",
+                    "intelligence": 10
+                }
+            ]
         },
         "2": {
-            "activeMonsters": ["korban_v11", "zinko_v1"],
-            "monsters": {
-                "korban_v11": {
-                    "intelligence": 4,
-                    "behaviors": {
-                        "default_moving": {
-                            "agression": 4,
-                            "spProgression": 5
-                        }
-                    }
+            "activeMonsters": [
+                {
+                    "id": "korban_v1",
+                    "intelligence": 10
                 },
-                "zinko_v1": {
-                    "intelligence": 2,
-                    "behaviors": {
-                        "default_moving": {
-                            "agression": 1,
-                            "spProgression": 2
-                        }
-                    }
+                {
+                    "id": "korban_v2",
+                    "intelligence": 10
+                },
+                {
+                    "id": "korban_v11",
+                    "intelligence": 10
+                },
+                {
+                    "id": "korban_v12",
+                    "intelligence": 10
+                },
+                {
+                    "id": "korban_v13",
+                    "intelligence": 10
+                },
+                {
+                    "id": "kalambet",
+                    "intelligence": 10
+                },
+                {
+                    "id": "zinko_v1",
+                    "intelligence": 10
+                },
+                {
+                    "id": "mimic",
+                    "intelligence": 10
+                },
+                {
+                    "id": "blob",
+                    "intelligence": 10
+                },
+                {
+                    "id": "manakova",
+                    "intelligence": 10
+                },
+                {
+                    "id": "burda",
+                    "intelligence": 10
+                },
+                {
+                    "id": "uhov",
+                    "intelligence": 10
                 }
-            }
+            ]
         },
         "3": {
-            "activeMonsters": ["korban_v11", "zinko_v1"],
-            "monsters": {
-                "korban_v11": {
-                    "intelligence": 5,
-                    "behaviors": {
-                        "default_moving": {
-                            "agression": 5,
-                            "spProgression": 7
-                        }
-                    }
+            "activeMonsters": [
+                {
+                    "id": "korban_v1",
+                    "intelligence": 10
                 },
-                "zinko_v1": {
-                    "intelligence": 3,
-                    "behaviors": {
-                        "default_moving": {
-                            "agression": 2,
-                            "spProgression": 4
-                        }
-                    }
+                {
+                    "id": "korban_v2",
+                    "intelligence": 10
+                },
+                {
+                    "id": "korban_v11",
+                    "intelligence": 10
+                },
+                {
+                    "id": "korban_v12",
+                    "intelligence": 10
+                },
+                {
+                    "id": "korban_v13",
+                    "intelligence": 10
+                },
+                {
+                    "id": "kalambet",
+                    "intelligence": 10
+                },
+                {
+                    "id": "zinko_v1",
+                    "intelligence": 10
+                },
+                {
+                    "id": "mimic",
+                    "intelligence": 10
+                },
+                {
+                    "id": "blob",
+                    "intelligence": 10
+                },
+                {
+                    "id": "manakova",
+                    "intelligence": 10
+                },
+                {
+                    "id": "burda",
+                    "intelligence": 10
+                },
+                {
+                    "id": "uhov",
+                    "intelligence": 10
                 }
-            }
+            ]
         },
         "4": {
-            "activeMonsters": ["korban_v11", "zinko_v1"],
-            "monsters": {
-                "korban_v11": {
-                    "intelligence": 6,
-                    "behaviors": {
-                        "default_moving": {
-                            "agression": 6,
-                            "spProgression": 9
-                        }
-                    }
+            "activeMonsters": [
+                {
+                    "id": "korban_v1",
+                    "intelligence": 10
                 },
-                "zinko_v1": {
-                    "intelligence": 4,
-                    "behaviors": {
-                        "default_moving": {
-                            "agression": 4,
-                            "spProgression": 6
-                        }
-                    }
+                {
+                    "id": "korban_v2",
+                    "intelligence": 10
+                },
+                {
+                    "id": "korban_v11",
+                    "intelligence": 10
+                },
+                {
+                    "id": "korban_v12",
+                    "intelligence": 10
+                },
+                {
+                    "id": "korban_v13",
+                    "intelligence": 10
+                },
+                {
+                    "id": "kalambet",
+                    "intelligence": 10
+                },
+                {
+                    "id": "zinko_v1",
+                    "intelligence": 10
+                },
+                {
+                    "id": "mimic",
+                    "intelligence": 10
+                },
+                {
+                    "id": "blob",
+                    "intelligence": 10
+                },
+                {
+                    "id": "manakova",
+                    "intelligence": 10
+                },
+                {
+                    "id": "burda",
+                    "intelligence": 10
+                },
+                {
+                    "id": "uhov",
+                    "intelligence": 10
                 }
-            }
+            ]
         },
         "5": {
-            "activeMonsters": ["korban_v11", "zinko_v1"],
-            "monsters": {
-                "korban_v11": {
-                    "intelligence": 7,
-                    "behaviors": {
-                        "default_moving": {
-                            "agression": 7,
-                            "spProgression": 11
-                        }
-                    }
+            "activeMonsters": [
+                {
+                    "id": "korban_v1",
+                    "intelligence": 10
                 },
-                "zinko_v1": {
-                    "intelligence": 5,
-                    "behaviors": {
-                        "default_moving": {
-                            "agression": 5,
-                            "spProgression": 8
-                        }
-                    }
-                }
-            }
-        },
-        "6": {
-            "activeMonsters": ["korban_v11", "zinko_v1"],
-            "monsters": {
-                "korban_v11": {
-                    "intelligence": 8,
-                    "behaviors": {
-                        "default_moving": {
-                            "agression": 8,
-                            "spProgression": 13
-                        }
-                    }
+                {
+                    "id": "korban_v2",
+                    "intelligence": 10
                 },
-                "zinko_v1": {
-                    "intelligence": 6,
-                    "behaviors": {
-                        "default_moving": {
-                            "agression": 6,
-                            "spProgression": 10
-                        }
-                    }
+                {
+                    "id": "korban_v11",
+                    "intelligence": 10
+                },
+                {
+                    "id": "korban_v12",
+                    "intelligence": 10
+                },
+                {
+                    "id": "korban_v13",
+                    "intelligence": 10
+                },
+                {
+                    "id": "kalambet",
+                    "intelligence": 10
+                },
+                {
+                    "id": "zinko_v1",
+                    "intelligence": 10
+                },
+                {
+                    "id": "mimic",
+                    "intelligence": 10
+                },
+                {
+                    "id": "blob",
+                    "intelligence": 10
+                },
+                {
+                    "id": "manakova",
+                    "intelligence": 10
+                },
+                {
+                    "id": "burda",
+                    "intelligence": 10
+                },
+                {
+                    "id": "uhov",
+                    "intelligence": 10
                 }
-            }
+            ]
         }
     }
 }
